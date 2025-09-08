@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - KNUST Enterprise Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/modern.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f8f9fa; }
+        .admin-header { background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%); color: white; padding: 1.5rem 0; margin-bottom: 1.5rem; }
+        .nav-pills .nav-link.active { background: linear-gradient(135deg, #28a745, #20c997); }
+        .card-elevated { background: white; border: none; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
+        table tr th { background-color: #f8f9fa; }
+        .chart-fixed { position: relative; height: 240px; min-height: 240px; }
+        .chart-fixed canvas { width: 100% !important; height: 100% !important; }
+    </style>
+    <meta name="required-role" content="admin">
+ </head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="fas fa-graduation-cap me-2"></i>KNUST Enterprise Hub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="marketplace.html">
+                            <i class="fas fa-shopping-cart me-1"></i>Marketplace
+                        </a>
+                    </li>
+                    <li class="nav-item" id="sell-nav" style="display: none;">
+                        <a class="nav-link" href="seller-dashboard.html">
+                            <i class="fas fa-store me-1"></i>Sell
+                        </a>
+                    </li>
+                    <li class="nav-item" id="register-business-nav" style="display: none;">
+                        <a class="nav-link" href="register-business.html">
+                            <i class="fas fa-plus me-1"></i>Register Business
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative" href="#" id="cartToggle">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCount">0</span>
+                        </a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a href="#" class="nav-auth-item dropdown-toggle" id="authNavLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle"></i>
+                            <div>
+                                <small class="d-block text-muted" style="font-size: 0.75rem; line-height: 1;">Welcome</small>
+                                <span id="authNavText">Sign in / Register</span>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" id="authDropdownMenu" aria-labelledby="authNavLink">
+                            <li><a class="dropdown-item" href="login.html"><i class="fas fa-sign-in-alt me-2"></i> Login</a></li>
+                            <li><a class="dropdown-item" href="register.html"><i class="fas fa-user-plus me-2"></i> Register</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="admin-header">
+        <div class="container d-flex align-items-center justify-content-between">
+            <div>
+                <h1 class="h3 mb-0"><i class="fas fa-shield-alt me-2"></i>Admin Dashboard</h1>
+                <small class="opacity-75">Moderate users, businesses and products</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <div class="form-check form-switch text-white">
+                    <input class="form-check-input" type="checkbox" id="demoToggle" checked onchange="toggleDemo(this)">
+                    <label class="form-check-label small" for="demoToggle">Demo Data</label>
+                </div>
+                <div class="form-check form-switch text-white">
+                    <input class="form-check-input" type="checkbox" id="autoRefreshToggle" onchange="toggleAutoRefresh(this)">
+                    <label class="form-check-label small" for="autoRefreshToggle">Auto 30s</label>
+                </div>
+                <button class="btn btn-light btn-sm" onclick="reloadAll()" title="Refresh now"><i class="fas fa-sync-alt"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- KPIs -->
+        <div class="row g-3 mb-3" id="admin-kpis">
+            <div class="col-md-3">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small">Total Users</div>
+                    <div class="h4 mb-0" id="kpi-users">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small">Pending Sellers</div>
+                    <div class="h4 mb-0" id="kpi-pending-sellers">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small">Pending Businesses</div>
+                    <div class="h4 mb-0" id="kpi-pending-biz">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small">Products</div>
+                    <div class="h4 mb-0" id="kpi-products">0</div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-3 mb-4" id="admin-charts">
+            <div class="col-md-6">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small mb-2">Orders (Last 7 days)</div>
+                    <div class="chart-fixed"><canvas id="ordersTrend"></canvas></div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small mb-2">Top Categories</div>
+                    <div class="chart-fixed"><canvas id="topCategories"></canvas></div>
+                </div>
+            </div>
+        </div>
+        <!-- Role & Verification KPIs -->
+        <div class="row g-3 mb-3" id="admin-kpis-roles">
+            <div class="col-md-3">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small">Admins</div>
+                    <div class="h4 mb-0" id="kpi-admins">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small">Sellers (also buyers)</div>
+                    <div class="h4 mb-0" id="kpi-sellers-total">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small">Buyers Only</div>
+                    <div class="h4 mb-0" id="kpi-buyers-only">0</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small">Verified Sellers</div>
+                    <div class="h4 mb-0" id="kpi-sellers-verified">0</div>
+                </div>
+            </div>
+        </div>
+        <!-- Audit Snapshot -->
+        <div class="row g-3 mb-3" id="admin-kpis-audit">
+            <div class="col-md-3">
+                <div class="card card-elevated p-3">
+                    <div class="text-muted small">Audit (24h)</div>
+                    <div class="h4 mb-0" id="kpi-audit-24h">0</div>
+                </div>
+            </div>
+        </div>
+        <ul class="nav nav-pills mb-3" id="adminTabs" role="tablist">
+            <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#users-pane" type="button">Users</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#disputes-pane" type="button">Disputes</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#sellers-pane" type="button">Sellers</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#businesses-pane" type="button">Businesses</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#products-pane" type="button">Products</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#orders-pane" type="button">Orders</button></li>
+            <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#audit-pane" type="button">Audit</button></li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="users-pane">
+                <div class="card card-elevated">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-users me-2"></i>Users</h5>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6"><input id="usersSearch" type="text" class="form-control" placeholder="Search users..." oninput="renderUsers()"></div>
+                            <div class="col-md-6 text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-secondary" onclick="exportUsersCSV()"><i class="fas fa-download me-1"></i>Export</button>
+                                    <button class="btn btn-outline-secondary" onclick="usersToggleAll()"><i class="fas fa-check-square me-1"></i>Select All</button>
+                                    <button class="btn btn-outline-warning" onclick="suspendSelected(true)"><i class="fas fa-user-slash me-1"></i>Suspend</button>
+                                    <button class="btn btn-outline-success" onclick="suspendSelected(false)"><i class="fas fa-user-check me-1"></i>Unsuspend</button>
+                                    <button class="btn btn-outline-danger" onclick="deleteSelectedUsers()"><i class="fas fa-trash me-1"></i>Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle" id="users-table">
+                                <thead><tr><th><input type="checkbox" id="users-checkall" onclick="usersHeaderToggle(this)"></th><th onclick="setUsersSort('username')" style="cursor:pointer">Username</th><th onclick="setUsersSort('email')" style="cursor:pointer">Email</th><th onclick="setUsersSort('roles')" style="cursor:pointer">Roles</th><th onclick="setUsersSort('status')" style="cursor:pointer">Status</th><th>Actions</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-2">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="usersPrevPage()">Prev</button>
+                            <span class="small d-inline-block pt-1" id="usersPageInfo">Page 1</span>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="usersNextPage()">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Disputes Tab -->
+            <div class="tab-pane fade" id="disputes-pane">
+                <div class="card card-elevated">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3">
+                            <i class="fas fa-exclamation-triangle me-2"></i>Disputes Management
+                        </h5>
+                        
+                        <!-- Disputes Overview Cards -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <div class="card card-elevated p-3">
+                                    <div class="text-muted small">Open Disputes</div>
+                                    <div class="h4 mb-0 text-warning" id="disputes-open">0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card card-elevated p-3">
+                                    <div class="text-muted small">In Progress</div>
+                                    <div class="h4 mb-0 text-info" id="disputes-progress">0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card card-elevated p-3">
+                                    <div class="text-muted small">Resolved</div>
+                                    <div class="h4 mb-0 text-success" id="disputes-resolved">0</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card card-elevated p-3">
+                                    <div class="text-muted small">Urgent</div>
+                                    <div class="h4 mb-0 text-danger" id="disputes-urgent">0</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Disputes Filters -->
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-4">
+                                <input id="disputesSearch" type="text" class="form-control" placeholder="Search disputes..." oninput="renderDisputes()">
+                            </div>
+                            <div class="col-md-3">
+                                <select id="disputesStatusFilter" class="form-select" onchange="renderDisputes()">
+                                    <option value="all">All Status</option>
+                                    <option value="open">Open</option>
+                                    <option value="in_progress">In Progress</option>
+                                    <option value="resolved">Resolved</option>
+                                    <option value="closed">Closed</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <select id="disputesPriorityFilter" class="form-select" onchange="renderDisputes()">
+                                    <option value="all">All Priority</option>
+                                    <option value="urgent">Urgent</option>
+                                    <option value="high">High</option>
+                                    <option value="medium">Medium</option>
+                                    <option value="low">Low</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 text-end">
+                                <button class="btn btn-outline-secondary btn-sm" onclick="refreshDisputes()">
+                                    <i class="fas fa-sync-alt me-1"></i>Refresh
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Disputes Table -->
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th><input type="checkbox" id="disputesSelectAll" onchange="disputesToggleAll()"></th>
+                                        <th>ID</th>
+                                        <th>Title</th>
+                                        <th>Buyer</th>
+                                        <th>Seller</th>
+                                        <th>Business</th>
+                                        <th>Type</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="disputesTableBody">
+                                    <tr>
+                                        <td colspan="11" class="text-center py-4">
+                                            <div class="spinner-border text-primary" role="status">
+                                                <span class="visually-hidden">Loading disputes...</span>
+                                            </div>
+                                            <p class="text-muted mt-2">Loading disputes...</p>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Bulk Actions -->
+                        <div class="row mt-3" id="disputesBulkActions" style="display: none;">
+                            <div class="col-12">
+                                <div class="alert alert-info d-flex justify-content-between align-items-center">
+                                    <span id="disputesSelectedCount">0 disputes selected</span>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-warning" onclick="bulkUpdateDisputes('in_progress')">
+                                            <i class="fas fa-play me-1"></i>Mark In Progress
+                                        </button>
+                                        <button class="btn btn-outline-success" onclick="bulkUpdateDisputes('resolved')">
+                                            <i class="fas fa-check me-1"></i>Mark Resolved
+                                        </button>
+                                        <button class="btn btn-outline-secondary" onclick="bulkUpdateDisputes('closed')">
+                                            <i class="fas fa-times me-1"></i>Close
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tab-pane fade" id="sellers-pane">
+                <div class="card card-elevated">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-id-card me-2"></i>Sellers Verification</h5>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6"><input id="sellersSearch" type="text" class="form-control" placeholder="Search sellers..." oninput="renderSellers()"></div>
+                            <div class="col-md-6">
+                                <select id="sellersFilter" class="form-select" onchange="renderSellers()">
+                                    <option value="">All</option>
+                                    <option value="pending">Pending</option>
+                                    <option value="verified">Verified</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle" id="sellers-table">
+                                <thead><tr><th><input type="checkbox" id="sellers-checkall" onclick="sellersHeaderToggle(this)"></th><th onclick="setSellersSort('username')" style="cursor:pointer">Username</th><th onclick="setSellersSort('email')" style="cursor:pointer">Email</th><th>Student ID</th><th onclick="setSellersSort('verified')" style="cursor:pointer">Verified</th><th onclick="setSellersSort('created')" style="cursor:pointer">Joined</th><th>Businesses</th><th>Products</th><th>Actions</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="text-end mb-2">
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-secondary" onclick="verifySelectedSellers()"><i class="fas fa-check me-1"></i>Verify Selected</button>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-2">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="sellersPrevPage()">Prev</button>
+                            <span class="small d-inline-block pt-1" id="sellersPageInfo">Page 1</span>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="sellersNextPage()">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="businesses-pane">
+                <div class="card card-elevated">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-store me-2"></i>Businesses</h5>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-4"><input id="bizSearch" type="text" class="form-control" placeholder="Search businesses..." oninput="renderBusinesses()"></div>
+                            <div class="col-md-4">
+                                <select id="bizFilterVerified" class="form-select" onchange="renderBusinesses()">
+                                    <option value="">All</option>
+                                    <option value="verified">Verified</option>
+                                    <option value="pending">Pending</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-secondary" onclick="exportBusinessesCSV()"><i class="fas fa-download me-1"></i>Export</button>
+                                    <button class="btn btn-outline-secondary" onclick="bizToggleAll()"><i class="fas fa-check-square me-1"></i>Select All</button>
+                                    <button class="btn btn-outline-success" onclick="approveSelectedBusinesses()"><i class="fas fa-check me-1"></i>Approve Selected</button>
+                                    <button class="btn btn-outline-danger" onclick="deleteSelectedBusinesses()"><i class="fas fa-trash me-1"></i>Delete Selected</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle" id="businesses-table">
+                                <thead><tr><th><input type="checkbox" id="biz-checkall" onclick="bizHeaderToggle(this)"></th><th onclick="setBizSort('name')" style="cursor:pointer">Name</th><th onclick="setBizSort('owner')" style="cursor:pointer">Owner</th><th onclick="setBizSort('type')" style="cursor:pointer">Type</th><th onclick="setBizSort('verified')" style="cursor:pointer">Verified</th><th>Verification</th><th>Actions</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-2">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="bizPrevPage()">Prev</button>
+                            <span class="small d-inline-block pt-1" id="bizPageInfo">Page 1</span>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="bizNextPage()">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="products-pane">
+                <div class="card card-elevated">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-box me-2"></i>Products</h5>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6"><input id="productsSearch" type="text" class="form-control" placeholder="Search products..." oninput="renderProducts()"></div>
+                            <div class="col-md-6 text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-secondary" onclick="exportProductsCSV()"><i class="fas fa-download me-1"></i>Export</button>
+                                    <button class="btn btn-outline-secondary" onclick="prodToggleAll()"><i class="fas fa-check-square me-1"></i>Select All</button>
+                                    <button class="btn btn-outline-danger" onclick="deleteSelectedProducts()"><i class="fas fa-trash me-1"></i>Delete Selected</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle" id="products-table">
+                                <thead><tr><th><input type="checkbox" id="prod-checkall" onclick="prodHeaderToggle(this)"></th><th onclick="setProdSort('name')" style="cursor:pointer">Product</th><th onclick="setProdSort('business')" style="cursor:pointer">Business</th><th onclick="setProdSort('owner')" style="cursor:pointer">Owner</th><th onclick="setProdSort('price')" style="cursor:pointer">Price</th><th onclick="setProdSort('available')" style="cursor:pointer">Available</th><th>Actions</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-2">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="prodPrevPage()">Prev</button>
+                            <span class="small d-inline-block pt-1" id="prodPageInfo">Page 1</span>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="prodNextPage()">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="orders-pane">
+                <div class="card card-elevated">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-receipt me-2"></i>Orders</h5>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-3"><select id="ordersStatus" class="form-select"><option value="">All Statuses</option><option>pending</option><option>confirmed</option><option>preparing</option><option>ready</option><option>delivered</option><option>cancelled</option></select></div>
+                            <div class="col-md-3"><input id="ordersFrom" type="date" class="form-control"></div>
+                            <div class="col-md-3"><input id="ordersTo" type="date" class="form-control"></div>
+                            <div class="col-md-3 text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-secondary" onclick="exportOrdersCSV()"><i class="fas fa-download me-1"></i>Export</button>
+                                    <button class="btn btn-outline-success" onclick="loadOrders()"><i class="fas fa-filter me-2"></i>Apply</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle" id="orders-table">
+                                <thead><tr><th onclick="setOrdersSort('id')" style="cursor:pointer">ID</th><th onclick="setOrdersSort('user')" style="cursor:pointer">User</th><th onclick="setOrdersSort('business')" style="cursor:pointer">Business</th><th onclick="setOrdersSort('total')" style="cursor:pointer">Total</th><th onclick="setOrdersSort('status')" style="cursor:pointer">Status</th><th onclick="setOrdersSort('date')" style="cursor:pointer">Date</th><th>Actions</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="audit-pane">
+                <div class="card card-elevated">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-clipboard-list me-2"></i>Audit Logs</h5>
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-6"><input id="auditSearch" type="text" class="form-control" placeholder="Search audit (admin, action, target)" oninput="renderAudit()"></div>
+                            <div class="col-md-6 text-end"><button class="btn btn-outline-secondary btn-sm" onclick="exportAuditCSV()"><i class="fas fa-download me-2"></i>Export CSV</button></div>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle" id="audit-table">
+                                <thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Detail</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                        <div class="d-flex justify-content-end gap-2 mt-2">
+                            <button class="btn btn-sm btn-outline-secondary" onclick="auditPrevPage()">Prev</button>
+                            <span class="small d-inline-block pt-1" id="auditPageInfo">Page 1</span>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="auditNextPage()">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dispute Details Modal -->
+    <div class="modal fade" id="disputeDetailsModal" tabindex="-1" aria-labelledby="disputeDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="disputeDetailsModalLabel">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Dispute Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="dispute-details-content">
+                        <!-- Dispute details will be loaded here -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-warning" onclick="updateDisputeStatus('in_progress')">
+                        <i class="fas fa-play me-2"></i>Mark In Progress
+                    </button>
+                    <button type="button" class="btn btn-success" onclick="updateDisputeStatus('resolved')">
+                        <i class="fas fa-check me-2"></i>Mark Resolved
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Dispute Status Modal -->
+    <div class="modal fade" id="updateDisputeModal" tabindex="-1" aria-labelledby="updateDisputeModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="updateDisputeModalLabel">
+                        <i class="fas fa-edit me-2"></i>Update Dispute Status
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="updateDisputeForm">
+                        <input type="hidden" id="updateDisputeId">
+                        <div class="mb-3">
+                            <label for="updateDisputeStatus" class="form-label">Status</label>
+                            <select class="form-select" id="updateDisputeStatus" required>
+                                <option value="open">Open</option>
+                                <option value="in_progress">In Progress</option>
+                                <option value="resolved">Resolved</option>
+                                <option value="closed">Closed</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="updateDisputeNotes" class="form-label">Resolution Notes</label>
+                            <textarea class="form-control" id="updateDisputeNotes" rows="4" 
+                                      placeholder="Enter resolution notes or comments..."></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="saveDisputeUpdate()">
+                        <i class="fas fa-save me-2"></i>Update Dispute
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="js/data/mock-data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/admin-disputes.js"></script>
+    <script>
+        const authHeader = () => ({ 'Authorization': `Bearer ${localStorage.getItem('token')}` });
+        // Generic helpers
+        function toCSV(rows){ return rows.map(r=>r.map(v=>`"${String(v ?? '').replace(/"/g,'""').replace(/\n/g,' ')}`+`"`).join(',')).join('\n'); }
+        function downloadCSV(name, header, bodyRows){ const blob=new Blob([toCSV([header, ...bodyRows])],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=name; a.click(); URL.revokeObjectURL(url); }
+        function cmp(a,b){ if(a==null&&b==null) return 0; if(a==null) return -1; if(b==null) return 1; if(typeof a==='number' && typeof b==='number') return a-b; return String(a).localeCompare(String(b)); }
+        
+        // Alert function for notifications
+        function showAlert(message, type = 'info') {
+            const alertId = 'admin-alert-' + Date.now();
+            const alertHtml = `
+                <div id="${alertId}" class="alert alert-${type} alert-dismissible fade show position-fixed" style="top: 20px; right: 20px; z-index: 9999; min-width: 300px;" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', alertHtml);
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                const alertEl = document.getElementById(alertId);
+                if (alertEl) {
+                    const bsAlert = new bootstrap.Alert(alertEl);
+                    bsAlert.close();
+                }
+            }, 5000);
+        }
+        window.showAlert = showAlert;
+
+        function setTabBadge(targetSelector, value, variant) {
+            try {
+                const btn = document.querySelector(`button[data-bs-target="${targetSelector}"]`);
+                if (!btn) return;
+                let badge = btn.querySelector('.tab-badge');
+                if (!badge) {
+                    badge = document.createElement('span');
+                    badge.className = `badge rounded-pill ms-2 tab-badge ${variant || 'bg-secondary'}`;
+                    btn.appendChild(badge);
+                }
+                badge.textContent = String(value ?? 0);
+            } catch (_) {}
+        }
+
+        function guardAdmin() {
+            if (!window.authManager?.currentUser || !(window.authManager.currentUser.roles || []).includes('admin')) {
+                showAlert('Admins only.', 'danger');
+                setTimeout(() => window.location.href = 'index.html', 800);
+            }
+        }
+
+        let USERS_CACHE = []; let USERS_PAGE = 1; const USERS_PAGE_SIZE = 10;
+        let USERS_SORT = { key: 'username', dir: 'asc' };
+        function usersHeaderToggle(cb){ document.querySelectorAll('#users-table tbody input[type="checkbox"]').forEach(c=>c.checked=cb.checked); }
+        function usersToggleAll(){ const all=document.getElementById('users-checkall'); all.checked=!all.checked; usersHeaderToggle(all); }
+        function usersFiltered(){ const q=(document.getElementById('usersSearch').value||'').toLowerCase(); return USERS_CACHE.filter(u=> (u.username||'').toLowerCase().includes(q) || (u.email||'').toLowerCase().includes(q)); }
+        function setUsersSort(key){ USERS_SORT.dir = (USERS_SORT.key===key && USERS_SORT.dir==='asc') ? 'desc' : 'asc'; USERS_SORT.key=key; renderUsers(); }
+        function renderUsers(){ let data=usersFiltered(); data = data.sort((a,b)=>{ let av,bv; switch(USERS_SORT.key){ case 'email': av=a.email; bv=b.email; break; case 'roles': av=(a.roles||[]).length; bv=(b.roles||[]).length; break; case 'status': av=a.is_suspended?1:0; bv=b.is_suspended?1:0; break; default: av=a.username; bv=b.username; } const res = cmp(av,bv); return USERS_SORT.dir==='asc'?res:-res; }); const start=(USERS_PAGE-1)*USERS_PAGE_SIZE; const page=data.slice(start,start+USERS_PAGE_SIZE); const tbody=document.querySelector('#users-table tbody'); tbody.innerHTML=''; page.forEach(u=>{ const isSeller = Array.isArray(u.roles) && u.roles.includes('seller'); const tr=document.createElement('tr'); tr.innerHTML=`<td><input type="checkbox" data-id="${u.id}"></td><td>${u.username}</td><td>${u.email||''}</td><td><code>${Array.isArray(u.roles)?u.roles.join(', '):u.roles||''}</code></td><td>${u.is_suspended?'<span class="badge bg-warning text-dark">Suspended</span>':'<span class="badge bg-success">Active</span>'}</td><td class="d-flex gap-1"><button class="btn btn-sm btn-outline-warning" onclick="suspendUser(${u.id}, ${!u.is_suspended})">${u.is_suspended?'Unsuspend':'Suspend'}</button>${!isSeller?`<button class="btn btn-sm btn-outline-primary" title="Promote to Seller" onclick="promoteToSeller(${u.id})"><i class="fas fa-arrow-up"></i></button>`:''}<button class="btn btn-sm btn-outline-danger" onclick="deleteUser(${u.id})"><i class=\"fas fa-trash\"></i></button></td>`; tbody.appendChild(tr); }); document.getElementById('usersPageInfo').textContent=`Page ${USERS_PAGE}`; }
+        function usersPrevPage(){ if(USERS_PAGE>1){ USERS_PAGE--; renderUsers(); }}
+        function usersNextPage(){ if(USERS_PAGE*USERS_PAGE_SIZE < usersFiltered().length){ USERS_PAGE++; renderUsers(); }}
+        window.usersPrevPage=usersPrevPage; window.usersNextPage=usersNextPage; window.usersHeaderToggle=usersHeaderToggle; window.usersToggleAll=usersToggleAll; window.renderUsers=renderUsers; window.setUsersSort=setUsersSort;
+        async function suspendUser(id, suspend){ if (USE_DEMO){ USERS_CACHE = USERS_CACHE.map(u=> String(u.id)===String(id)? { ...u, is_suspended: !!suspend }: u); renderUsers(); return; } await fetch(`/api/admin/users/${id}/suspend`, { method:'PUT', headers:{...authHeader(),'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({ suspend }) }); loadUsers(); }
+        window.suspendUser=suspendUser;
+        async function suspendSelected(suspend){ const ids=[...document.querySelectorAll('#users-table tbody input[type="checkbox"]:checked')].map(c=>c.dataset.id); if (USE_DEMO){ USERS_CACHE = USERS_CACHE.map(u=> ids.includes(String(u.id))? { ...u, is_suspended: !!suspend }: u); renderUsers(); return; } for (const id of ids){ await fetch(`/api/admin/users/${id}/suspend`, { method:'PUT', headers:{...authHeader(),'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({ suspend }) }); } loadUsers(); }
+        window.suspendSelected=suspendSelected;
+        async function deleteSelectedUsers(){ if(!confirm('Delete selected users?')) return; const ids=[...document.querySelectorAll('#users-table tbody input[type="checkbox"]:checked')].map(c=>c.dataset.id); if (USE_DEMO){ USERS_CACHE = USERS_CACHE.filter(u=> !ids.includes(String(u.id))); renderUsers(); return; } for (const id of ids){ await fetch(`/api/admin/users/${id}`, { method:'DELETE', headers: authHeader(), credentials:'include' }); } loadUsers(); }
+        window.deleteSelectedUsers=deleteSelectedUsers;
+        async function promoteToSeller(id){
+            try {
+                const user = (USERS_CACHE||[]).find(u=> String(u.id)===String(id));
+                const currentRoles = Array.isArray(user?.roles) ? user.roles.slice() : [];
+                if (!currentRoles.includes('seller')) currentRoles.push('seller');
+                if (USE_DEMO) {
+                    USERS_CACHE = USERS_CACHE.map(u=> String(u.id)===String(id)? { ...u, roles: currentRoles } : u);
+                    renderUsers();
+                    showAlert('User promoted to seller (demo).', 'success');
+                    return;
+                }
+                await fetch(`/api/admin/users/${id}/roles`, { method:'PUT', headers:{...authHeader(),'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({ roles: currentRoles }) });
+                loadUsers();
+                showAlert('User promoted to seller.', 'success');
+            } catch (_) {
+                showAlert('Failed to promote user', 'danger');
+            }
+        }
+        window.promoteToSeller=promoteToSeller;
+        function exportUsersCSV(){ const rows = usersFiltered().map(u=>[u.id,u.username,u.email,(Array.isArray(u.roles)?u.roles.join('|'):u.roles||''), u.is_suspended?'suspended':'active']); downloadCSV('users.csv',['id','username','email','roles','status'], rows);         }
+        window.exportUsersCSV=exportUsersCSV;
+        
+        async function loadUsers() {
+            try {
+                const res = USE_DEMO ? null : await fetch('/api/admin/users', { headers: authHeader(), credentials: 'include' });
+                if (res && res.ok) {
+                    USERS_CACHE = await res.json();
+                } else {
+                    throw new Error('fallback');
+                }
+            } catch (_) {
+                const base = (window.mockDataService?.users || []).map(u=>({ id:u.id, username:u.username, email:u.email, roles:Array.isArray(u.roles)?u.roles:['buyer'], is_suspended:false }));
+                const cu = JSON.parse(localStorage.getItem('currentUser')||'null');
+                const newlyRegisteredRaw = localStorage.getItem('registered_users');
+                let newlyRegistered = [];
+                try { newlyRegistered = JSON.parse(newlyRegisteredRaw||'[]'); } catch(_) { newlyRegistered = []; }
+                USERS_CACHE = base;
+                // merge currentUser
+                if (cu && cu.id && !USERS_CACHE.find(u=> String(u.id)===String(cu.id))) {
+                    USERS_CACHE.unshift({ id: cu.id, username: cu.username, email: cu.email, roles: cu.roles||['buyer'], is_suspended: false });
+                }
+                // merge any locally captured registrations
+                newlyRegistered.forEach(nu => {
+                    if (!USERS_CACHE.find(u=> String(u.id)===String(nu.id))) {
+                        USERS_CACHE.unshift({ id: nu.id, username: nu.username, email: nu.email, roles: nu.roles||['buyer'], is_suspended: false });
+                    }
+                });
+            }
+            USERS_PAGE = 1; renderUsers();
+            document.getElementById('kpi-users').textContent = USERS_CACHE.length;
+            try {
+                const rolesOf = (u)=> Array.isArray(u.roles) ? u.roles : (u.roles ? [u.roles] : []);
+                const isAdmin = (u)=> rolesOf(u).includes('admin');
+                const isSeller = (u)=> rolesOf(u).includes('seller');
+                const isBuyer = (u)=> rolesOf(u).includes('buyer') || isSeller(u) || isAdmin(u);
+                const admins = USERS_CACHE.filter(isAdmin).length;
+                const sellers = USERS_CACHE.filter(isSeller).length; // all sellers are also buyers
+                const buyersOnly = USERS_CACHE.filter(u=> isBuyer(u) && !isSeller(u) && !isAdmin(u)).length;
+                document.getElementById('kpi-admins').textContent = admins;
+                document.getElementById('kpi-sellers-total').textContent = sellers;
+                document.getElementById('kpi-buyers-only').textContent = buyersOnly;
+            } catch(_) {}
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('Delete this user?')) return;
+            if (USE_DEMO){ USERS_CACHE = USERS_CACHE.filter(u=> String(u.id)!==String(id)); renderUsers(); return; }
+            await fetch(`/api/admin/users/${id}`, { method: 'DELETE', headers: authHeader(), credentials: 'include' });
+            loadUsers();
+        }
+
+        let BIZ_CACHE=[]; let BIZ_PAGE=1; const BIZ_PAGE_SIZE=10; let BIZ_SORT={key:'name',dir:'asc'};
+        function bizHeaderToggle(cb){ document.querySelectorAll('#businesses-table tbody input[type="checkbox"]').forEach(c=>c.checked=cb.checked); }
+        function bizToggleAll(){ const all=document.getElementById('biz-checkall'); all.checked=!all.checked; bizHeaderToggle(all); }
+        function setBizSort(key){ BIZ_SORT.dir=(BIZ_SORT.key===key && BIZ_SORT.dir==='asc')?'desc':'asc'; BIZ_SORT.key=key; renderBusinesses(); }
+        function renderBusinesses(){ 
+            const q=(document.getElementById('bizSearch').value||'').toLowerCase(); 
+            const f=document.getElementById('bizFilterVerified').value; 
+            let data=BIZ_CACHE.filter(b=> (b.name||'').toLowerCase().includes(q) || (b.owner_username||'').toLowerCase().includes(q)); 
+            if(f==='verified') data=data.filter(b=> b.is_verified); 
+            if(f==='pending') data=data.filter(b=> !b.is_verified); 
+            data=data.sort((a,b)=>{ 
+                let av,bv; 
+                switch(BIZ_SORT.key){ 
+                    case 'owner': av=a.owner_username; bv=b.owner_username; break; 
+                    case 'type': av=a.business_type; bv=b.business_type; break; 
+                    case 'verified': av=a.is_verified?1:0; bv=b.is_verified?1:0; break; 
+                    default: av=a.name; bv=b.name; 
+                } 
+                const res=cmp(av,bv); 
+                return BIZ_SORT.dir==='asc'?res:-res; 
+            }); 
+            const start=(BIZ_PAGE-1)*BIZ_PAGE_SIZE; 
+            const page=data.slice(start,start+BIZ_PAGE_SIZE); 
+            const tbody=document.querySelector('#businesses-table tbody'); 
+            tbody.innerHTML=''; 
+            page.forEach(b=>{ 
+                const tr=document.createElement('tr'); 
+                const verificationStatus = b.verification_status === 'pending' ? '<span class="badge bg-warning">Pending</span>' :
+                                          b.verification_status === 'approved' ? '<span class="badge bg-success">Approved</span>' :
+                                          b.verification_status === 'rejected' ? '<span class="badge bg-danger">Rejected</span>' :
+                                          '<span class="badge bg-secondary">None</span>';
+                
+                const verificationButton = b.verification_images && b.verification_images.length > 0 ? 
+                    `<button class="btn btn-sm btn-outline-info" onclick="viewBusinessVerification(${b.id})" title="View verification documents">
+                        <i class="fas fa-eye"></i>
+                    </button>` : '';
+                
+                tr.innerHTML=`<td><input type="checkbox" data-id="${b.id}"></td>
+                            <td>${b.name}</td>
+                            <td>${b.owner_username||''}</td>
+                            <td>${b.business_type||''}</td>
+                            <td>${b.is_verified?'<span class="badge bg-success">Yes</span>':'<span class="badge bg-secondary">No</span>'}</td>
+                            <td>${verificationStatus}</td>
+                            <td class="d-flex gap-1">
+                                ${verificationButton}
+                                ${!b.is_verified?`<button class="btn btn-sm btn-outline-success" onclick="approveBusinessWithNote(${b.id})"><i class="fas fa-check"></i></button>`:''}
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteBusiness(${b.id})"><i class="fas fa-trash"></i></button>
+                            </td>`; 
+                tbody.appendChild(tr); 
+            }); 
+            document.getElementById('bizPageInfo').textContent=`Page ${BIZ_PAGE}`; 
+        }
+        window.setBizSort=setBizSort;
+        function bizFiltered(){ const q=(document.getElementById('bizSearch').value||'').toLowerCase(); const f=document.getElementById('bizFilterVerified').value; let data=BIZ_CACHE.filter(b=> (b.name||'').toLowerCase().includes(q) || (b.owner_username||'').toLowerCase().includes(q)); if(f==='verified') data=data.filter(b=> b.is_verified); if(f==='pending') data=data.filter(b=> !b.is_verified); return data; }
+        function bizPrevPage(){ if(BIZ_PAGE>1){ BIZ_PAGE--; renderBusinesses(); }}
+        function bizNextPage(){ if(BIZ_PAGE*BIZ_PAGE_SIZE < bizFiltered().length){ BIZ_PAGE++; renderBusinesses(); }}
+        window.bizPrevPage=bizPrevPage; window.bizNextPage=bizNextPage; window.bizHeaderToggle=bizHeaderToggle; window.bizToggleAll=bizToggleAll; window.renderBusinesses=renderBusinesses;
+        async function approveBusinessWithNote(id){ const note = prompt('Optional note for approval'); if (USE_DEMO){ BIZ_CACHE = BIZ_CACHE.map(b=> String(b.id)===String(id)? { ...b, is_verified:true }: b); renderBusinesses(); return; } await fetch(`/api/admin/businesses/${id}/approve`, { method:'PUT', headers:{...authHeader(),'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({ note })}); loadBusinesses(); }
+        window.approveBusinessWithNote=approveBusinessWithNote;
+        async function approveSelectedBusinesses(){ const ids=[...document.querySelectorAll('#businesses-table tbody input[type="checkbox"]:checked')].map(c=>c.dataset.id); if (USE_DEMO){ BIZ_CACHE = BIZ_CACHE.map(b=> ids.includes(String(b.id))? { ...b, is_verified:true }: b); renderBusinesses(); return; } for(const id of ids){ await fetch(`/api/admin/businesses/${id}/approve`, { method:'PUT', headers: authHeader(), credentials:'include' }); } loadBusinesses(); }
+        window.approveSelectedBusinesses=approveSelectedBusinesses;
+        async function deleteSelectedBusinesses(){ if(!confirm('Delete selected businesses?')) return; const ids=[...document.querySelectorAll('#businesses-table tbody input[type="checkbox"]:checked')].map(c=>c.dataset.id); if (USE_DEMO){ BIZ_CACHE = BIZ_CACHE.filter(b=> !ids.includes(String(b.id))); renderBusinesses(); return; } for(const id of ids){ await fetch(`/api/admin/businesses/${id}`, { method:'DELETE', headers: authHeader(), credentials:'include' }); } loadBusinesses(); }
+        window.deleteSelectedBusinesses=deleteSelectedBusinesses;
+        function exportBusinessesCSV(){ const rows = BIZ_CACHE.map(b=>[b.id,b.name,b.owner_username||'',b.business_type||'', b.is_verified?'yes':'no']); downloadCSV('businesses.csv',['id','name','owner','type','verified'], rows); }
+        window.exportBusinessesCSV=exportBusinessesCSV;
+        async function loadBusinesses() {
+            try {
+                const res = USE_DEMO ? null : await fetch('/api/admin/businesses', { headers: authHeader(), credentials: 'include' });
+                if (res && res.ok) {
+                    BIZ_CACHE = await res.json();
+                } else {
+                    throw new Error('fallback');
+                }
+            } catch (_) {
+                const all = window.getAllBusinesses ? window.getAllBusinesses() : (window.mockDataService?.getAllBusinesses() || []);
+                BIZ_CACHE = all.map(b=>({ id:b.id, name:b.name, owner_username:(window.mockDataService?.getUserById(b.owner_id)?.username)||'', business_type:b.category==='Services'?'services':'products', is_verified: !!b.is_verified }));
+            }
+            
+            // Load business verifications
+            try {
+                const verificationsRes = USE_DEMO ? null : await fetch('/api/admin/business-verifications', { headers: authHeader(), credentials: 'include' });
+                if (verificationsRes && verificationsRes.ok) {
+                    const verifications = await verificationsRes.json();
+                    // Add verification info to businesses
+                    BIZ_CACHE = BIZ_CACHE.map(biz => {
+                        const verification = verifications.find(v => v.business_id === biz.id);
+                        return {
+                            ...biz,
+                            verification_status: verification ? verification.status : 'none',
+                            verification_images: verification ? verification.images_base64 : [],
+                            verification_id: verification ? verification.id : null
+                        };
+                    });
+                }
+            } catch (_) {
+                // If verifications fail to load, continue without them
+            }
+            
+            BIZ_PAGE = 1; renderBusinesses();
+            const pendingBiz = BIZ_CACHE.filter(b => !b.is_verified).length;
+            document.getElementById('kpi-pending-biz').textContent = pendingBiz;
+            setTabBadge('#businesses-pane', pendingBiz, 'bg-warning text-dark');
+        }
+
+        async function approveBusiness(id) {
+            await fetch(`/api/admin/businesses/${id}/approve`, { method: 'PUT', headers: authHeader(), credentials: 'include' });
+            loadBusinesses();
+        }
+
+        async function deleteBusiness(id) {
+            if (!confirm('Delete this business?')) return;
+            if (USE_DEMO){ BIZ_CACHE = BIZ_CACHE.filter(b=> String(b.id)!==String(id)); renderBusinesses(); return; }
+            await fetch(`/api/admin/businesses/${id}`, { method: 'DELETE', headers: authHeader(), credentials: 'include' });
+            loadBusinesses();
+        }
+        
+        function viewBusinessVerification(businessId) {
+            const business = BIZ_CACHE.find(b => b.id === businessId);
+            if (!business || !business.verification_images || business.verification_images.length === 0) {
+                showAlert('No verification documents found for this business.', 'info');
+                return;
+            }
+            
+            // Remove existing modal
+            const existingModal = document.getElementById('businessVerificationViewModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            const imagesHTML = business.verification_images.map((img, index) => `
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Document ${index + 1}</h6>
+                        </div>
+                        <div class="card-body p-2">
+                            <img src="${img}" class="img-fluid rounded" style="max-height: 300px; width: 100%; object-fit: contain;" alt="Verification document ${index + 1}">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            const modalHTML = `
+                <div class="modal fade" id="businessVerificationViewModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-xl">
+                        <div class="modal-content">
+                            <div class="modal-header bg-info text-white">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-eye me-2"></i>Business Verification Documents - ${business.name}
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    ${imagesHTML}
+                                </div>
+                                <div class="mt-3">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong>Verification Status:</strong> 
+                                        <span class="badge ${business.verification_status === 'pending' ? 'bg-warning' : 
+                                                          business.verification_status === 'approved' ? 'bg-success' : 
+                                                          business.verification_status === 'rejected' ? 'bg-danger' : 'bg-secondary'}">
+                                            ${business.verification_status || 'None'}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                ${business.verification_status === 'pending' ? `
+                                    <button type="button" class="btn btn-success" onclick="approveBusinessVerification(${business.verification_id})">
+                                        <i class="fas fa-check me-1"></i>Approve
+                                    </button>
+                                    <button type="button" class="btn btn-danger" onclick="rejectBusinessVerification(${business.verification_id})">
+                                        <i class="fas fa-times me-1"></i>Reject
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            const modal = new bootstrap.Modal(document.getElementById('businessVerificationViewModal'));
+            modal.show();
+        }
+        
+        async function approveBusinessVerification(verificationId) {
+            try {
+                await fetch(`/api/admin/business-verifications/${verificationId}`, {
+                    method: 'PUT',
+                    headers: { ...authHeader(), 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ status: 'approved' })
+                });
+                loadBusinesses();
+                showAlert('Business verification approved.', 'success');
+            } catch (_) {
+                showAlert('Failed to approve business verification', 'danger');
+            }
+        }
+        
+        async function rejectBusinessVerification(verificationId) {
+            try {
+                await fetch(`/api/admin/business-verifications/${verificationId}`, {
+                    method: 'PUT',
+                    headers: { ...authHeader(), 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ status: 'rejected' })
+                });
+                loadBusinesses();
+                showAlert('Business verification rejected.', 'success');
+            } catch (_) {
+                showAlert('Failed to reject business verification', 'danger');
+            }
+        }
+        
+        window.viewBusinessVerification = viewBusinessVerification;
+        window.approveBusinessVerification = approveBusinessVerification;
+        window.rejectBusinessVerification = rejectBusinessVerification;
+
+        let PROD_CACHE=[]; let PROD_PAGE=1; const PROD_PAGE_SIZE=10; let PROD_SORT={key:'name',dir:'asc'};
+        function prodHeaderToggle(cb){ document.querySelectorAll('#products-table tbody input[type="checkbox"]').forEach(c=>c.checked=cb.checked); }
+        function prodToggleAll(){ const all=document.getElementById('prod-checkall'); all.checked=!all.checked; prodHeaderToggle(all); }
+        function setProdSort(key){ PROD_SORT.dir=(PROD_SORT.key===key && PROD_SORT.dir==='asc')?'desc':'asc'; PROD_SORT.key=key; renderProducts(); }
+        function renderProducts(){ const q=(document.getElementById('productsSearch').value||'').toLowerCase(); let data=PROD_CACHE.filter(p=> (p.name||'').toLowerCase().includes(q) || (p.business_name||'').toLowerCase().includes(q) || (p.owner_username||'').toLowerCase().includes(q)); data=data.sort((a,b)=>{ let av,bv; switch(PROD_SORT.key){ case 'business': av=a.business_name; bv=b.business_name; break; case 'owner': av=a.owner_username; bv=b.owner_username; break; case 'price': av=Number(a.price); bv=Number(b.price); break; case 'available': av=a.is_available?1:0; bv=b.is_available?1:0; break; default: av=a.name; bv=b.name; } const res=cmp(av,bv); return PROD_SORT.dir==='asc'?res:-res; }); const start=(PROD_PAGE-1)*PROD_PAGE_SIZE; const page=data.slice(start,start+PROD_PAGE_SIZE); const tbody=document.querySelector('#products-table tbody'); tbody.innerHTML=''; page.forEach(p=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td><input type="checkbox" data-id="${p.id}"></td><td>${p.name}</td><td>${p.business_name||''}</td><td>${p.owner_username||''}</td><td>GHS ${Number(p.price).toFixed(2)}</td><td>${p.is_available?'<span class="badge bg-success">Yes</span>':'<span class="badge bg-secondary">No</span>'}</td><td class="d-flex gap-1">${USE_DEMO?`<button class=\"btn btn-sm btn-outline-secondary\" onclick=\"demoToggleAvailability('${p.id}')\">${p.is_available?'Disable':'Enable'}</button>`:`<button class=\"btn btn-sm btn-outline-secondary\" onclick=\"toggleAvailability(${p.id}, ${!p.is_available})\">${p.is_available?'Disable':'Enable'}</button>`}<button class=\"btn btn-sm btn-outline-danger\" onclick=\"deleteProduct(${p.id})\"><i class=\"fas fa-trash\"></i></button></td>`; tbody.appendChild(tr); }); document.getElementById('prodPageInfo').textContent=`Page ${PROD_PAGE}`; }
+        window.setProdSort=setProdSort;
+        function prodFiltered(){ const q=(document.getElementById('productsSearch').value||'').toLowerCase(); return PROD_CACHE.filter(p=> (p.name||'').toLowerCase().includes(q) || (p.business_name||'').toLowerCase().includes(q) || (p.owner_username||'').toLowerCase().includes(q)); }
+        function prodPrevPage(){ if(PROD_PAGE>1){ PROD_PAGE--; renderProducts(); }}
+        function prodNextPage(){ if(PROD_PAGE*PROD_PAGE_SIZE < prodFiltered().length){ PROD_PAGE++; renderProducts(); }}
+        window.prodPrevPage=prodPrevPage; window.prodNextPage=prodNextPage; window.prodHeaderToggle=prodHeaderToggle; window.prodToggleAll=prodToggleAll; window.renderProducts=renderProducts;
+        async function deleteSelectedProducts(){ if(!confirm('Delete selected products?')) return; const ids=[...document.querySelectorAll('#products-table tbody input[type="checkbox"]:checked')].map(c=>c.dataset.id); if (USE_DEMO){ PROD_CACHE = PROD_CACHE.filter(p=> !ids.includes(String(p.id))); renderProducts(); return; } for (const id of ids){ await fetch(`/api/admin/products/${id}`, { method:'DELETE', headers: authHeader(), credentials:'include' }); } loadProducts(); }
+        window.deleteSelectedProducts=deleteSelectedProducts;
+        async function loadProducts() {
+            try {
+                const res = USE_DEMO ? null : await fetch('/api/admin/products', { headers: authHeader(), credentials: 'include' });
+                if (res && res.ok) {
+                    PROD_CACHE = await res.json();
+                } else {
+                    throw new Error('fallback');
+                }
+            } catch (_) {
+                const all = window.getAllProducts ? window.getAllProducts() : (window.mockDataService?.getAllProducts() || []);
+                PROD_CACHE = all.map(p=>({ id:p.id, name:p.name, price:p.price, is_available: !!p.is_available, business_name: (window.mockDataService?.getBusinessById(p.business_id)?.name)||'', owner_username:(window.mockDataService?.getUserById(window.mockDataService?.getBusinessById(p.business_id)?.owner_id||-1)?.username)||'' }));
+            }
+            PROD_PAGE = 1; renderProducts();
+            document.getElementById('kpi-products').textContent = PROD_CACHE.length;
+            setTabBadge('#products-pane', PROD_CACHE.length, 'bg-secondary');
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('Remove this product?')) return;
+            if (USE_DEMO){ PROD_CACHE = PROD_CACHE.filter(p=> String(p.id)!==String(id)); renderProducts(); return; }
+            await fetch(`/api/admin/products/${id}`, { method: 'DELETE', headers: authHeader(), credentials: 'include' });
+            loadProducts();
+        }
+        function exportProductsCSV(){ const rows = PROD_CACHE.map(p=>[p.id,p.name,p.business_name||'',p.owner_username||'', Number(p.price), p.is_available?'yes':'no']); downloadCSV('products.csv',['id','name','business','owner','price','available'], rows); }
+        window.exportProductsCSV=exportProductsCSV;
+
+        // Product availability toggle functions
+        async function toggleAvailability(id, available) {
+            if (USE_DEMO) {
+                PROD_CACHE = PROD_CACHE.map(p => String(p.id) === String(id) ? { ...p, is_available: available } : p);
+                renderProducts();
+                showAlert(`Product ${available ? 'enabled' : 'disabled'} (demo)`, 'success');
+                return;
+            }
+            try {
+                await fetch(`/api/admin/products/${id}/availability`, { 
+                    method: 'PUT', 
+                    headers: {...authHeader(), 'Content-Type': 'application/json'}, 
+                    credentials: 'include', 
+                    body: JSON.stringify({ available }) 
+                });
+                loadProducts();
+                showAlert(`Product ${available ? 'enabled' : 'disabled'}`, 'success');
+            } catch (error) {
+                showAlert('Failed to update product availability', 'danger');
+            }
+        }
+        window.toggleAvailability = toggleAvailability;
+
+        function demoToggleAvailability(id) {
+            const product = PROD_CACHE.find(p => String(p.id) === String(id));
+            if (product) {
+                toggleAvailability(id, !product.is_available);
+            }
+        }
+        window.demoToggleAvailability = demoToggleAvailability;
+
+        let SELLERS_CACHE=[]; let SELLERS_PAGE=1; const SELLERS_PAGE_SIZE=10; let SELLERS_SORT={key:'username',dir:'asc'};
+        function sellersFiltered(){ const q=(document.getElementById('sellersSearch').value||'').toLowerCase(); const f=document.getElementById('sellersFilter').value; let data=SELLERS_CACHE.filter(s=> (s.username||'').toLowerCase().includes(q) || (s.email||'').toLowerCase().includes(q)); if(f==='pending') data=data.filter(s=> !s.isSellerVerified); if(f==='verified') data=data.filter(s=> s.isSellerVerified); return data; }
+        function setSellersSort(key){ SELLERS_SORT.dir=(SELLERS_SORT.key===key && SELLERS_SORT.dir==='asc')?'desc':'asc'; SELLERS_SORT.key=key; renderSellers(); }
+        function renderSellers(){ 
+            let data=sellersFiltered(); 
+            data=data.sort((a,b)=>{ 
+                let av,bv; 
+                switch(SELLERS_SORT.key){ 
+                    case 'email': av=a.email; bv=b.email; break; 
+                    case 'verified': av=a.isSellerVerified?1:0; bv=b.isSellerVerified?1:0; break; 
+                    case 'created': av=new Date(a.created_at||0).getTime(); bv=new Date(b.created_at||0).getTime(); break; 
+                    default: av=a.username; bv=b.username; 
+                } 
+                const res=cmp(av,bv); 
+                return SELLERS_SORT.dir==='asc'?res:-res; 
+            }); 
+            const start=(SELLERS_PAGE-1)*SELLERS_PAGE_SIZE; 
+            const page=data.slice(start,start+SELLERS_PAGE_SIZE); 
+            const tbody=document.querySelector('#sellers-table tbody'); 
+            tbody.innerHTML=''; 
+            page.forEach(s=>{ 
+                const tr=document.createElement('tr'); 
+                const joinedDate = s.created_at ? new Date(s.created_at).toLocaleDateString() : 'N/A'; 
+                const businessCount = s.business_count || 0; 
+                const productCount = s.product_count || 0; 
+                
+                // Student ID button
+                const studentIdButton = s.studentIdUrl ? 
+                    `<button class="btn btn-sm btn-outline-primary" onclick="showStudentIdModal('${s.studentIdUrl.replace(/"/g,'&quot;')}')" title="View Student ID">
+                        <i class="fas fa-eye"></i> View ID
+                    </button>` : 
+                    '<span class="text-muted">No ID</span>';
+                
+                // Verification documents button
+                const verificationButton = s.verificationImages && s.verificationImages.length > 0 ? 
+                    `<button class="btn btn-sm btn-outline-info" onclick="viewSellerVerification(${s.id})" title="View verification documents">
+                        <i class="fas fa-file-alt"></i> View Docs
+                    </button>` : 
+                    '<span class="text-muted">No docs</span>';
+                
+                tr.innerHTML=`<td><input type="checkbox" data-id="${s.id}"></td>
+                            <td>${s.username}</td>
+                            <td>${s.email||'N/A'}</td>
+                            <td>${studentIdButton}</td>
+                            <td>${s.isSellerVerified?'<span class="badge bg-success">Yes</span>':'<span class="badge bg-secondary">No</span>'}</td>
+                            <td>${joinedDate}</td>
+                            <td><span class="badge bg-info">${businessCount}</span></td>
+                            <td><span class="badge bg-secondary">${productCount}</span></td>
+                            <td class="d-flex gap-1">
+                                ${verificationButton}
+                                ${!s.isSellerVerified?`<button class="btn btn-sm btn-outline-success" onclick="verifySeller(${s.id})" title="Verify Seller"><i class="fas fa-check"></i></button> <button class="btn btn-sm btn-outline-danger" onclick="rejectSeller(${s.id})" title="Reject Seller"><i class="fas fa-times"></i></button>`:''}
+                                <button class="btn btn-sm btn-outline-info" onclick="viewSellerDetails(${s.id})" title="View Details"><i class="fas fa-info-circle"></i></button>
+                            </td>`; 
+                tbody.appendChild(tr); 
+            }); 
+            document.getElementById('sellersPageInfo').textContent=`Page ${SELLERS_PAGE}`; 
+        }
+        window.setSellersSort=setSellersSort;
+        function sellersPrevPage(){ if(SELLERS_PAGE>1){ SELLERS_PAGE--; renderSellers(); }}
+        function sellersNextPage(){ if(SELLERS_PAGE*SELLERS_PAGE_SIZE < sellersFiltered().length){ SELLERS_PAGE++; renderSellers(); }}
+        window.sellersPrevPage=sellersPrevPage; window.sellersNextPage=sellersNextPage; window.renderSellers=renderSellers;
+        function showStudentIdModal(url){ 
+            const id='studentIdPreviewModal'; 
+            let modalEl=document.getElementById(id); 
+            if(!modalEl){ 
+                document.body.insertAdjacentHTML('beforeend', `<div class=\"modal fade\" id=\"${id}\" tabindex=\"-1\" aria-hidden=\"true\"><div class=\"modal-dialog modal-dialog-centered modal-lg\"><div class=\"modal-content\"><div class=\"modal-header\"><h5 class=\"modal-title\"><i class=\"fas fa-id-card me-2\"></i>Student ID Verification</h5><button type=\"button\" class=\"btn-close\" data-bs-dismiss=\"modal\"></button></div><div class=\"modal-body text-center\"><img id=\"studentIdImg\" src=\"\" style=\"max-width:100%;height:auto;border-radius:8px;border:2px solid #dee2e6;\"/><div class=\"mt-3\"><small class=\"text-muted\">Click image to view full size</small></div></div><div class=\"modal-footer\"><button type=\"button\" class=\"btn btn-secondary\" data-bs-dismiss=\"modal\">Close</button></div></div></div></div>`); 
+                modalEl=document.getElementById(id);
+            } 
+            const img=document.getElementById('studentIdImg'); 
+            img.src=url; 
+            img.onclick = () => window.open(url, '_blank');
+            const m=new bootstrap.Modal(modalEl); 
+            m.show(); 
+        }
+        window.showStudentIdModal=showStudentIdModal;
+        
+        function viewSellerVerification(sellerId) {
+            const seller = SELLERS_CACHE.find(s => s.id === sellerId);
+            if (!seller || !seller.verificationImages || seller.verificationImages.length === 0) {
+                showAlert('No verification documents found for this seller.', 'info');
+                return;
+            }
+            
+            // Remove existing modal
+            const existingModal = document.getElementById('sellerVerificationViewModal');
+            if (existingModal) {
+                existingModal.remove();
+            }
+            
+            const imagesHTML = seller.verificationImages.map((img, index) => `
+                <div class="col-md-6 mb-3">
+                    <div class="card">
+                        <div class="card-header">
+                            <h6 class="mb-0">Document ${index + 1}</h6>
+                        </div>
+                        <div class="card-body p-2">
+                            <img src="${img}" class="img-fluid rounded" style="max-height: 300px; width: 100%; object-fit: contain;" alt="Verification document ${index + 1}">
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            const modalHTML = `
+                <div class="modal fade" id="sellerVerificationViewModal" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-xl">
+                        <div class="modal-content">
+                            <div class="modal-header bg-info text-white">
+                                <h5 class="modal-title">
+                                    <i class="fas fa-eye me-2"></i>Seller Verification Documents - ${seller.username}
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="row">
+                                    ${imagesHTML}
+                                </div>
+                                <div class="mt-3">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        <strong>Verification Status:</strong> 
+                                        <span class="badge ${seller.verificationStatus === 'pending' ? 'bg-warning' : 
+                                                          seller.verificationStatus === 'approved' ? 'bg-success' : 
+                                                          seller.verificationStatus === 'rejected' ? 'bg-danger' : 'bg-secondary'}">
+                                            ${seller.verificationStatus || 'None'}
+                                        </span>
+                                        <br>
+                                        <strong>Submitted:</strong> ${seller.verificationCreatedAt ? new Date(seller.verificationCreatedAt).toLocaleDateString() : 'N/A'}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                ${seller.verificationStatus === 'pending' ? `
+                                    <button type="button" class="btn btn-success" onclick="approveSellerVerification(${seller.id})">
+                                        <i class="fas fa-check me-1"></i>Approve
+                                    </button>
+                                    <button type="button" class="btn btn-danger" onclick="rejectSellerVerification(${seller.id})">
+                                        <i class="fas fa-times me-1"></i>Reject
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            const modal = new bootstrap.Modal(document.getElementById('sellerVerificationViewModal'));
+            modal.show();
+        }
+        
+        async function approveSellerVerification(sellerId) {
+            try {
+                const seller = SELLERS_CACHE.find(s => String(s.id) === String(sellerId));
+                const verificationId = seller?.verificationId;
+                const path = verificationId ? `/api/users/verifications/${verificationId}` : `/api/admin/sellers/${sellerId}/verify`;
+                await fetch(path, {
+                    method: 'PUT',
+                    headers: { ...authHeader(), 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ status: 'approved' })
+                });
+                loadSellers();
+                showAlert('Seller verification approved.', 'success');
+            } catch (_) {
+                showAlert('Failed to approve seller verification', 'danger');
+            }
+        }
+        
+        async function rejectSellerVerification(sellerId) {
+            try {
+                const seller = SELLERS_CACHE.find(s => String(s.id) === String(sellerId));
+                const verificationId = seller?.verificationId;
+                const path = verificationId ? `/api/users/verifications/${verificationId}` : `/api/admin/sellers/${sellerId}/reject`;
+                await fetch(path, {
+                    method: 'PUT',
+                    headers: { ...authHeader(), 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ status: 'rejected' })
+                });
+                loadSellers();
+                showAlert('Seller verification rejected.', 'success');
+            } catch (_) {
+                showAlert('Failed to reject seller verification', 'danger');
+            }
+        }
+        
+        window.viewSellerVerification = viewSellerVerification;
+        window.approveSellerVerification = approveSellerVerification;
+        window.rejectSellerVerification = rejectSellerVerification;
+        async function loadSellers() {
+            try {
+                const res = USE_DEMO ? null : await fetch('/api/admin/sellers', { headers: authHeader(), credentials: 'include' });
+                if (res && res.ok) {
+                    SELLERS_CACHE = await res.json();
+                } else {
+                    throw new Error('fallback');
+                }
+            } catch (_) {
+                const users = window.mockDataService?.users || [];
+                const businesses = window.mockDataService?.businesses || [];
+                const products = window.mockDataService?.products || [];
+                SELLERS_CACHE = users.filter(u=> Array.isArray(u.roles) && u.roles.includes('seller')).map(u=>{
+                    const userBusinesses = businesses.filter(b => b.owner_id === u.id);
+                    const userProducts = products.filter(p => userBusinesses.some(b => b.id === p.business_id));
+                    return { 
+                        id:u.id, 
+                        username:u.username, 
+                        email:u.email, 
+                        studentIdUrl: u.studentIdUrl || u.student_id_url || '', 
+                        isSellerVerified: !!u.isSellerVerified,
+                        created_at: u.created_at || u.joined_at,
+                        business_count: userBusinesses.length,
+                        product_count: userProducts.length
+                    };
+                });
+            }
+            SELLERS_PAGE = 1; renderSellers();
+            const pendingSellers = SELLERS_CACHE.filter(s => !s.isSellerVerified).length;
+            const verifiedSellers = SELLERS_CACHE.filter(s => !!s.isSellerVerified).length;
+            document.getElementById('kpi-pending-sellers').textContent = pendingSellers;
+            document.getElementById('kpi-sellers-verified').textContent = verifiedSellers;
+            setTabBadge('#sellers-pane', pendingSellers, 'bg-warning text-dark');
+        }
+
+        async function verifySeller(id) {
+            if (!confirm('Verify this seller?')) return;
+            if (USE_DEMO){ 
+                SELLERS_CACHE = SELLERS_CACHE.map(s=> String(s.id)===String(id)? { ...s, isSellerVerified:true }: s); 
+                renderSellers(); 
+                showAlert('Seller verified successfully (demo)', 'success');
+                return; 
+            }
+            try {
+                await fetch(`/api/admin/sellers/${id}/verify`, { method: 'PUT', headers: authHeader(), credentials: 'include' });
+                loadSellers();
+                showAlert('Seller verified successfully', 'success');
+            } catch (error) {
+                showAlert('Failed to verify seller', 'danger');
+            }
+        }
+        window.verifySeller = verifySeller;
+        async function rejectSeller(id) {
+            if (!confirm('Reject this seller verification?')) return;
+            const reason = prompt('Optional reason for rejection:');
+            if (USE_DEMO){ 
+                SELLERS_CACHE = SELLERS_CACHE.map(s=> String(s.id)===String(id)? { ...s, isSellerVerified:false, studentIdUrl:'' }: s); 
+                renderSellers(); 
+                showAlert(`Seller rejected${reason ? `: ${reason}` : ''} (demo)`, 'warning');
+                return; 
+            }
+            try {
+                await fetch(`/api/admin/sellers/${id}/reject`, { method: 'PUT', headers:{...authHeader(),'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({ reason }) });
+                loadSellers();
+                showAlert(`Seller rejected${reason ? `: ${reason}` : ''}`, 'warning');
+            } catch (error) {
+                showAlert('Failed to reject seller', 'danger');
+            }
+        }
+        window.rejectSeller=rejectSeller;
+
+        function viewSellerDetails(id) {
+            const seller = SELLERS_CACHE.find(s => String(s.id) === String(id));
+            if (!seller) return;
+            
+            const modalId = 'sellerDetailsModal';
+            let modalEl = document.getElementById(modalId);
+            if (!modalEl) {
+                document.body.insertAdjacentHTML('beforeend', `
+                    <div class="modal fade" id="${modalId}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-lg">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title"><i class="fas fa-user-tie me-2"></i>Seller Details</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body" id="sellerDetailsBody">
+                                    Loading...
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `);
+                modalEl = document.getElementById(modalId);
+            }
+            
+            const body = document.getElementById('sellerDetailsBody');
+            const joinedDate = seller.created_at ? new Date(seller.created_at).toLocaleString() : 'N/A';
+            const verificationStatus = seller.isSellerVerified ? 
+                '<span class="badge bg-success">Verified</span>' : 
+                '<span class="badge bg-warning text-dark">Pending</span>';
+            
+            body.innerHTML = `
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Basic Information</h6>
+                        <p><strong>Username:</strong> ${seller.username}</p>
+                        <p><strong>Email:</strong> ${seller.email || 'N/A'}</p>
+                        <p><strong>Joined:</strong> ${joinedDate}</p>
+                        <p><strong>Status:</strong> ${verificationStatus}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Activity Summary</h6>
+                        <p><strong>Businesses:</strong> <span class="badge bg-info">${seller.business_count || 0}</span></p>
+                        <p><strong>Products:</strong> <span class="badge bg-secondary">${seller.product_count || 0}</span></p>
+                        <p><strong>Student ID:</strong> ${seller.studentIdUrl ? 
+                            `<button class="btn btn-sm btn-outline-primary" onclick="showStudentIdModal('${seller.studentIdUrl.replace(/"/g,'&quot;')}')"><i class="fas fa-eye"></i> View Document</button>` : 
+                            'Not uploaded'}</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="text-center">
+                    ${!seller.isSellerVerified ? `
+                        <button class="btn btn-success me-2" onclick="verifySeller(${seller.id}); bootstrap.Modal.getInstance(document.getElementById('${modalId}')).hide();">
+                            <i class="fas fa-check me-1"></i>Verify Seller
+                        </button>
+                        <button class="btn btn-danger" onclick="rejectSeller(${seller.id}); bootstrap.Modal.getInstance(document.getElementById('${modalId}')).hide();">
+                            <i class="fas fa-times me-1"></i>Reject Seller
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+            
+            new bootstrap.Modal(modalEl).show();
+        }
+        window.viewSellerDetails = viewSellerDetails;
+
+        let ORDERS_SORT={key:'date',dir:'desc'};
+        function setOrdersSort(key){ ORDERS_SORT.dir=(ORDERS_SORT.key===key && ORDERS_SORT.dir==='asc')?'desc':'asc'; ORDERS_SORT.key=key; renderOrders(window.__ORDERS_CACHE||[]); }
+        function renderOrders(rows){ const tbody = document.querySelector('#orders-table tbody'); const sorted = [...rows].sort((a,b)=>{ let av,bv; switch(ORDERS_SORT.key){ case 'id': av=Number(a.id); bv=Number(b.id); break; case 'user': av=a.user_username; bv=b.user_username; break; case 'business': av=a.business_name; bv=b.business_name; break; case 'total': av=Number(a.total_amount); bv=Number(b.total_amount); break; case 'status': av=a.status; bv=b.status; break; default: av=new Date(a.created_at).getTime(); bv=new Date(b.created_at).getTime(); } const res=cmp(av,bv); return ORDERS_SORT.dir==='asc'?res:-res; }); tbody.innerHTML=''; sorted.forEach(o=>{ const tr=document.createElement('tr'); tr.innerHTML = `
+                    <td>${o.id}</td>
+                    <td>${o.user_username || ''}</td>
+                    <td>${o.business_name || ''}</td>
+                    <td>GHS ${Number(o.total_amount).toFixed(2)}</td>
+                    <td>${o.status}</td>
+                    <td>${new Date(o.created_at).toLocaleString()}</td>
+                    <td class="d-flex gap-1">
+                        <button class="btn btn-sm btn-outline-primary" onclick="showOrderDetail(${o.id})"><i class="fas fa-eye"></i></button>
+                        ${o.status !== 'cancelled' ? `<button class="btn btn-sm btn-outline-warning" onclick="cancelOrder(${o.id})"><i class=\"fas fa-ban\"></i></button>` : ''}
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteOrder(${o.id})"><i class="fas fa-trash"></i></button>
+                    </td>`; tbody.appendChild(tr); }); }
+        window.setOrdersSort=setOrdersSort;
+        async function loadOrders() {
+            try {
+                const qs = new URLSearchParams();
+                const st = document.getElementById('ordersStatus').value; if (st) qs.set('status', st);
+                const from = document.getElementById('ordersFrom').value; if (from) qs.set('from', from);
+                const to = document.getElementById('ordersTo').value; if (to) qs.set('to', to);
+                const res = USE_DEMO ? null : await fetch(`/api/admin/orders?${qs.toString()}`, { headers: authHeader(), credentials: 'include' });
+                if (res && res.ok) {
+                    const rows = await res.json();
+                    window.__ORDERS_CACHE = rows;
+                    renderOrders(rows);
+                } else {
+                    throw new Error('fallback');
+                }
+            } catch (_) {
+                const orders = window.mockDataService?.orders || [];
+                const rows = orders.map(o=>({ id:o.id, user_username: (window.mockDataService?.getUserById(o.user_id)?.username)||'', business_name:(window.mockDataService?.getBusinessById(o.business_id)?.name)||'', total_amount:o.total_amount, status:o.status||'pending', created_at:o.created_at }));
+                window.__ORDERS_CACHE = rows; renderOrders(rows);
+                setTabBadge('#orders-pane', rows.length, 'bg-secondary');
+            }
+            try { setTabBadge('#orders-pane', (window.__ORDERS_CACHE||[]).length, 'bg-secondary'); } catch(_) {}
+        }
+
+        async function cancelOrder(id) { if (USE_DEMO){ window.__ORDERS_CACHE = (window.__ORDERS_CACHE||[]).map(o=> o.id===id? { ...o, status:'cancelled' }: o); renderOrders(window.__ORDERS_CACHE); return; } await fetch(`/api/admin/orders/${id}/cancel`, { method: 'PUT', headers: authHeader(), credentials: 'include' }); loadOrders(); }
+        async function deleteOrder(id) { if (!confirm('Delete this order?')) return; if (USE_DEMO){ window.__ORDERS_CACHE = (window.__ORDERS_CACHE||[]).filter(o=> o.id!==id); renderOrders(window.__ORDERS_CACHE); return; } await fetch(`/api/admin/orders/${id}`, { method: 'DELETE', headers: authHeader(), credentials: 'include' }); loadOrders(); }
+
+        let AUDIT_CACHE=[]; let AUDIT_PAGE=1; const AUDIT_PAGE_SIZE=15;
+        function auditFiltered(){ const q=(document.getElementById('auditSearch').value||'').toLowerCase(); return AUDIT_CACHE.filter(l=> (l.admin_username||'').toLowerCase().includes(q) || (l.action||'').toLowerCase().includes(q) || (`${l.target_type}#${l.target_id||''}`).toLowerCase().includes(q)); }
+        function renderAudit(){ const data=auditFiltered(); const start=(AUDIT_PAGE-1)*AUDIT_PAGE_SIZE; const page=data.slice(start,start+AUDIT_PAGE_SIZE); const tbody=document.querySelector('#audit-table tbody'); tbody.innerHTML=''; page.forEach(l=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${new Date(l.created_at).toLocaleString()}</td><td>${l.admin_username||''}</td><td>${l.action}</td><td>${l.target_type}#${l.target_id??''}</td><td>${l.detail||''}</td>`; tbody.appendChild(tr); }); document.getElementById('auditPageInfo').textContent=`Page ${AUDIT_PAGE}`; }
+        function auditPrevPage(){ if(AUDIT_PAGE>1){ AUDIT_PAGE--; renderAudit(); }}
+        function auditNextPage(){ if(AUDIT_PAGE*AUDIT_PAGE_SIZE < auditFiltered().length){ AUDIT_PAGE++; renderAudit(); }}
+        window.auditPrevPage=auditPrevPage; window.auditNextPage=auditNextPage; window.renderAudit=renderAudit;
+        function exportAuditCSV(){ const rows=auditFiltered(); const header=['when','admin','action','target','detail']; const csv=[header.join(',')].concat(rows.map(l=>[new Date(l.created_at).toISOString(), l.admin_username||'', l.action||'', `${l.target_type}#${l.target_id||''}`, (l.detail||'').replace(/\n/g,' ').replace(/"/g,'""')].map(v=>`"${String(v)}"`).join(','))); const blob=new Blob([csv.join('\n')],{type:'text/csv'}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='audit_logs.csv'; a.click(); URL.revokeObjectURL(url); }
+        window.exportAuditCSV=exportAuditCSV;
+        async function loadAuditLogs() { 
+            try {
+                const res = USE_DEMO ? null : await fetch('/api/admin/audit-logs', { headers: authHeader(), credentials: 'include' });
+                if (res && res.ok) {
+                    AUDIT_CACHE = await res.json();
+                } else {
+                    throw new Error('fallback');
+                }
+            } catch (_) {
+                AUDIT_CACHE = window.mockDataService?.getAllAuditLogs() || [];
+            }
+            AUDIT_PAGE=1; renderAudit(); setTabBadge('#audit-pane', AUDIT_CACHE.length, 'bg-secondary'); 
+            try{ const ms24=24*60*60*1000; const since=Date.now()-ms24; const last24 = (AUDIT_CACHE||[]).filter(l=> new Date(l.created_at).getTime() >= since).length; document.getElementById('kpi-audit-24h').textContent = last24; }catch(_){} 
+        }
+
+        function reloadAll() { 
+            loadUsers(); 
+            loadSellers(); 
+            loadBusinesses(); 
+            loadProducts(); 
+            loadOrders(); 
+            loadAuditLogs(); 
+            
+            // Show recent activity notification
+            showRecentActivityNotification();
+        }
+        
+        function showRecentActivityNotification() {
+            // Check for new users (registered in last 5 minutes)
+            const recentUsers = USERS_CACHE.filter(u => {
+                const created = new Date(u.created_at);
+                const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+                return created > fiveMinutesAgo;
+            });
+            
+            // Check for new businesses (registered in last 5 minutes)
+            const recentBusinesses = BIZ_CACHE.filter(b => {
+                const created = new Date(b.created_at);
+                const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+                return created > fiveMinutesAgo;
+            });
+            
+            if (recentUsers.length > 0 || recentBusinesses.length > 0) {
+                const message = [];
+                if (recentUsers.length > 0) {
+                    message.push(`${recentUsers.length} new user${recentUsers.length > 1 ? 's' : ''} registered`);
+                }
+                if (recentBusinesses.length > 0) {
+                    message.push(`${recentBusinesses.length} new business${recentBusinesses.length > 1 ? 'es' : ''} registered`);
+                }
+                
+                showAlert(`Recent activity: ${message.join(', ')}`, 'info');
+            }
+        }
+        let AUTO_REFRESH_TIMER=null;
+        function toggleAutoRefresh(cb){ 
+            const enabled = cb?.checked; 
+            if (AUTO_REFRESH_TIMER) { 
+                clearInterval(AUTO_REFRESH_TIMER); 
+                AUTO_REFRESH_TIMER=null; 
+            } 
+            if (enabled) { 
+                AUTO_REFRESH_TIMER = setInterval(reloadAll, 30000); // Refresh every 30 seconds instead of 60
+            } 
+            try { 
+                localStorage.setItem('admin_auto_refresh', String(!!enabled)); 
+            } catch(_) {} 
+        }
+        window.toggleAutoRefresh=toggleAutoRefresh;
+
+        function exportOrdersCSV(){ const rows = (window.__ORDERS_CACHE||[]).map(o=>[o.id,o.user_username||'',o.business_name||'', Number(o.total_amount), o.status, new Date(o.created_at).toISOString()]); downloadCSV('orders.csv',['id','user','business','total','status','created_at'], rows); }
+        window.exportOrdersCSV=exportOrdersCSV;
+
+        let USE_DEMO = (localStorage.getItem('admin_use_demo') === 'true');
+        function toggleDemo(cb){ USE_DEMO = !!cb?.checked; try { localStorage.setItem('admin_use_demo', String(USE_DEMO)); } catch(_) {} reloadAll(); }
+
+        async function verifySelectedSellers(){ const ids=[...document.querySelectorAll('#sellers-table tbody input[type="checkbox"]:checked')].map(c=>c.dataset.id).map(Number).filter(Boolean); if(ids.length===0) return; if (USE_DEMO) { SELLERS_CACHE = SELLERS_CACHE.map(s=> ids.includes(Number(s.id))? {...s, isSellerVerified:true}: s); renderSellers(); return; } await fetch('/api/admin/sellers/verify-bulk', { method:'PUT', headers:{...authHeader(),'Content-Type':'application/json'}, credentials:'include', body: JSON.stringify({ ids }) }); loadSellers(); }
+        window.verifySelectedSellers=verifySelectedSellers;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (window.authManager?.initializeAuth) await window.authManager.initializeAuth();
+            guardAdmin();
+            // Restore toggle and tab preferences
+            try {
+                const demoPrefRaw = localStorage.getItem('admin_use_demo');
+                if (demoPrefRaw !== null) { USE_DEMO = (demoPrefRaw === 'true'); }
+                const demoCb = document.getElementById('demoToggle'); if (demoCb) demoCb.checked = !!USE_DEMO;
+                const autoPref = (localStorage.getItem('admin_auto_refresh') === 'true');
+                const autoCb = document.getElementById('autoRefreshToggle'); if (autoCb) { autoCb.checked = !!autoPref; toggleAutoRefresh(autoCb); }
+            } catch(_) {}
+
+            try {
+                document.querySelectorAll('#adminTabs button[data-bs-toggle="pill"]').forEach(btn => {
+                    btn.addEventListener('shown.bs.tab', () => {
+                        const target = btn.getAttribute('data-bs-target');
+                        try { localStorage.setItem('admin_active_tab', target); } catch(_) {}
+                    });
+                });
+                const lastTab = localStorage.getItem('admin_active_tab');
+                if (lastTab) {
+                    const btnToShow = document.querySelector(`#adminTabs button[data-bs-target="${lastTab}"]`);
+                    if (btnToShow) { new bootstrap.Tab(btnToShow).show(); }
+                }
+            } catch(_) {}
+
+            reloadAll();
+            document.getElementById('logoutLink')?.addEventListener('click', (e) => { e.preventDefault(); window.authManager?.logout(); });
+            // Charts
+            try {
+                const ordersCtx = document.getElementById('ordersTrend').getContext('2d');
+                const catsCtx = document.getElementById('topCategories').getContext('2d');
+                const last7 = Array.from({length:7}).map((_,i)=>{ const d=new Date(); d.setDate(d.getDate()-(6-i)); return d; });
+                const ordersData = last7.map((d,i)=> 10 + Math.round(Math.random()*15));
+                new Chart(ordersCtx, { type:'line', data:{ labels:last7.map(d=> d.toLocaleDateString()), datasets:[{ label:'Orders', data:ordersData, fill:false, borderColor:'#28a745', tension:0.3 }]}, options:{ responsive:true, maintainAspectRatio:false, aspectRatio:2, scales:{ y:{ beginAtZero:true } }, plugins:{ legend:{ display:true } } }});
+                const top = (window.mockDataService?.businesses||[]).reduce((acc,b)=>{ acc[b.category]=(acc[b.category]||0)+1; return acc; },{});
+                const labels = Object.keys(top).slice(0,5); const values=labels.map(l=> top[l]);
+                new Chart(catsCtx, { type:'bar', data:{ labels, datasets:[{ label:'Businesses', data:values, backgroundColor:'#20c997' }]}, options:{ responsive:true, maintainAspectRatio:false, aspectRatio:2, scales:{ y:{ beginAtZero:true } }, plugins:{ legend:{ display:true } } }});
+            } catch(_) {}
+            // Order detail modal utilities
+            function ensureOrderModal(){ if (document.getElementById('orderModal')) return; document.body.insertAdjacentHTML('beforeend', `
+              <div class="modal fade" id="orderModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                  <div class="modal-content">
+                    <div class="modal-header"><h5 class="modal-title"><i class="fas fa-receipt me-2"></i>Order Details</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                    <div class="modal-body"><div id="orderDetailBody">Loading...</div></div>
+                    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
+                  </div>
+                </div>
+              </div>`); }
+            window.showOrderDetail = async function(id){ ensureOrderModal(); const el=document.getElementById('orderDetailBody'); el.innerHTML='Loading...'; try{ let items=[]; if (USE_DEMO){ const ord=(window.mockDataService?.orders||[]).find(o=> String(o.id)===String(id)); items=(ord?.items||[]).filter(it=> it.product_id).map((it,idx)=>({ id: idx+1, product_name: (window.mockDataService?.getProductById(it.product_id)?.name)||'Item', quantity: it.quantity||1, unit_price: it.unit_price||0 })); } else { const r= await fetch(`/api/admin/orders/${id}/items`, { headers: authHeader(), credentials:'include' }); items = r.ok ? await r.json() : []; } const rows= items.map(it=>`<tr><td>${it.id}</td><td>${it.product_name||''}</td><td>${it.quantity}</td><td>GHS ${Number(it.unit_price).toFixed(2)}</td></tr>`).join(''); el.innerHTML = `<div class="table-responsive"><table class="table table-sm"><thead><tr><th>#</th><th>Item</th><th>Qty</th><th>Unit Price</th></tr></thead><tbody>${rows || '<tr><td colspan=4 class=\"text-muted\">No items</td></tr>'}</tbody></table></div>`; } catch(_){ el.textContent='Failed to load items'; } new bootstrap.Modal(document.getElementById('orderModal')).show(); }
+        });
+    </script>
+</body>
+</html>
+
+

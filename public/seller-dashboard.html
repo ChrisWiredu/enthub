@@ -1,0 +1,1603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Dashboard - KNUST Enterprise Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/modern.css">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #f8f9fa;
+            color: #2c3e50;
+        }
+        
+        .dashboard-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 2rem 0;
+            margin-bottom: 2rem;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border: none;
+            transition: transform 0.3s ease;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .stats-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            margin-bottom: 1rem;
+        }
+        
+        .stats-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1a252f;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stats-label {
+            color: #495057;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+        
+        .stats-change {
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .stats-change.positive {
+            color: #28a745;
+        }
+        
+        .stats-change.negative {
+            color: #dc3545;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        /* Analytics chart sizing */
+        #analytics-section #revenueChart {
+            height: 340px !important;
+            width: 100% !important;
+        }
+        #analytics-section #categoryChart {
+            height: 320px !important;
+            width: 100% !important;
+        }
+        #analytics-section #topProductsChart {
+            height: 320px !important;
+            width: 100% !important;
+        }
+        #analytics-section #customerActivityChart {
+            height: 300px !important;
+            width: 100% !important;
+        }
+        #analytics-section #hourlyChart {
+            height: 280px !important;
+            width: 100% !important;
+        }
+        #analytics-section #ratingsChart {
+            height: 260px !important;
+            width: 100% !important;
+        }
+        /* Fix chart stretching in overview by constraining canvas heights */
+        #overview-section #salesChart {
+            height: 320px !important;
+            width: 100% !important;
+        }
+        #overview-section #productsChart {
+            height: 260px !important;
+            width: 100% !important;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        
+        .quick-action-btn {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .quick-action-btn:hover {
+            border-color: #28a745;
+            color: #28a745;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(40, 167, 69, 0.15);
+        }
+        
+        .recent-orders-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table th {
+            background-color: #f8f9fa;
+            border: none;
+            font-weight: 600;
+            color: #495057;
+        }
+        
+        .table td {
+            border: none;
+            vertical-align: middle;
+        }
+        
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-completed {
+            background-color: #d1edff;
+            color: #0c5460;
+        }
+        
+        .status-processing {
+            background-color: #cce5ff;
+            color: #004085;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            height: fit-content;
+        }
+        
+        .sidebar-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+        
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            color: #2c3e50;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .sidebar-nav i {
+            width: 20px;
+            margin-right: 0.75rem;
+        }
+        
+        .progress-custom {
+            height: 8px;
+            border-radius: 10px;
+            background-color: #e9ecef;
+        }
+        
+        .progress-bar-custom {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #28a745, #20c997);
+        }
+        
+        .avatar-sm {
+            width: 32px;
+            height: 32px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="fas fa-graduation-cap me-2"></i>KNUST Enterprise Hub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="marketplace.html">
+                            <i class="fas fa-shopping-cart me-1"></i>Marketplace
+                        </a>
+                    </li>
+                    <li class="nav-item" id="sell-nav" style="display: none;">
+                        <a class="nav-link" href="seller-dashboard.html">
+                            <i class="fas fa-store me-1"></i>Sell
+                        </a>
+                    </li>
+                    <li class="nav-item" id="register-business-nav" style="display: none;">
+                        <a class="nav-link" href="register-business.html">
+                            <i class="fas fa-plus me-1"></i>Register Business
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <!-- Cart -->
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative" href="#" id="cartToggle">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCount">0</span>
+                        </a>
+                    </li>
+                    
+                    <!-- Auth Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a href="#" class="nav-auth-item dropdown-toggle" id="authNavLink" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-user-circle"></i>
+                            <div>
+                                <small class="d-block text-muted" style="font-size: 0.75rem; line-height: 1;">Welcome</small>
+                                <span id="authNavText">Sign in / Register</span>
+                            </div>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" id="authDropdownMenu" aria-labelledby="authNavLink">
+                            <li><a class="dropdown-item" href="login.html"><i class="fas fa-sign-in-alt me-2"></i> Login</a></li>
+                            <li><a class="dropdown-item" href="register.html"><i class="fas fa-user-plus me-2"></i> Register</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-2">
+                        <i class="fas fa-store me-3"></i>Seller Dashboard
+                    </h1>
+                    <p class="mb-0 opacity-75">Manage your business, track sales, and grow your presence on campus</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <div class="d-flex align-items-center justify-content-end">
+                        <div class="me-3">
+                            <small class="opacity-75">Last updated</small>
+                            <div class="fw-bold" id="lastUpdated">Just now</div>
+                        </div>
+                        <button class="btn btn-light" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-lg-3 mb-4">
+                <div class="sidebar">
+                    <h6 class="fw-bold mb-3">Dashboard Menu</h6>
+                    <ul class="sidebar-nav">
+                        <li><a href="#overview" class="active" data-section="overview">
+                            <i class="fas fa-chart-line"></i>Overview
+                        </a></li>
+                        <li><a href="#products" data-section="products">
+                            <i class="fas fa-box"></i>Products
+                        </a></li>
+                        <li><a href="#orders" data-section="orders">
+                            <i class="fas fa-shopping-bag"></i>Orders
+                        </a></li>
+                        <li><a href="#analytics" data-section="analytics">
+                            <i class="fas fa-chart-bar"></i>Analytics
+                        </a></li>
+                        <li><a href="#customers" data-section="customers">
+                            <i class="fas fa-users"></i>Customers
+                        </a></li>
+                        <li><a href="#reviews" data-section="reviews">
+                            <i class="fas fa-star"></i>Reviews
+                        </a></li>
+                        <li><a href="#settings" data-section="settings">
+                            <i class="fas fa-cog"></i>Settings
+                        </a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-lg-9">
+                <!-- Overview Section -->
+                <div id="overview-section" class="dashboard-section">
+                    <!-- Stats Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card">
+                                <div class="stats-icon" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                                <div class="stats-value" id="totalRevenue">GHS 0</div>
+                                <div class="stats-label">Total Revenue</div>
+                                <div class="stats-change positive" id="revenueChange">+0% from last month</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card">
+                                <div class="stats-icon" style="background: linear-gradient(135deg, #007bff, #0056b3);">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="stats-value" id="totalOrders">0</div>
+                                <div class="stats-label">Total Orders</div>
+                                <div class="stats-change positive" id="ordersChange">+0% from last month</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card">
+                                <div class="stats-icon" style="background: linear-gradient(135deg, #ffc107, #e0a800);">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                                <div class="stats-value" id="totalViews">0</div>
+                                <div class="stats-label">Profile Views</div>
+                                <div class="stats-change positive" id="viewsChange">+0% from last month</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card">
+                                <div class="stats-icon" style="background: linear-gradient(135deg, #dc3545, #c82333);">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="stats-value" id="averageRating">0.0</div>
+                                <div class="stats-label">Average Rating</div>
+                                <div class="stats-change positive" id="ratingChange">+0.0 from last month</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="quick-actions">
+                        <a href="register-business.html" class="quick-action-btn">
+                            <i class="fas fa-plus fa-2x mb-2 text-success"></i>
+                            <h6>Add New Business</h6>
+                            <small>Register a new business</small>
+                        </a>
+                        <a href="#" class="quick-action-btn" onclick="showBusinessVerification()">
+                            <i class="fas fa-shield-check fa-2x mb-2 text-warning"></i>
+                            <h6>Verify Business</h6>
+                            <small>Submit verification documents</small>
+                        </a>
+                        <a href="#" class="quick-action-btn" onclick="showAddProduct()">
+                            <i class="fas fa-box fa-2x mb-2 text-primary"></i>
+                            <h6>Add Product</h6>
+                            <small>List a new product</small>
+                        </a>
+                        <a href="#" class="quick-action-btn" onclick="showOrders()">
+                            <i class="fas fa-shopping-bag fa-2x mb-2 text-warning"></i>
+                            <h6>Manage Orders</h6>
+                            <small>View pending orders</small>
+                        </a>
+                        <a href="#" class="quick-action-btn" onclick="showAnalytics()">
+                            <i class="fas fa-chart-line fa-2x mb-2 text-info"></i>
+                            <h6>View Analytics</h6>
+                            <small>Track performance</small>
+                        </a>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="row">
+                        <div class="col-md-8 mb-4">
+                            <div class="chart-container">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-chart-line me-2"></i>Sales Overview
+                                </h5>
+                                <canvas id="salesChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="chart-container">
+                                <h5 class="mb-3">
+                                    <i class="fas fa-chart-pie me-2"></i>Top Products
+                                </h5>
+                                <canvas id="productsChart" width="300" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Orders -->
+                    <div class="recent-orders-table mb-4">
+                        <div class="p-3 border-bottom">
+                            <h5 class="mb-0">
+                                <i class="fas fa-shopping-bag me-2"></i>Recent Orders
+                            </h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table" id="ordersTable">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Customer</th>
+                                        <th>Product</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ordersTableBody">
+                                    <!-- Orders will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other sections will be added here -->
+                <div id="products-section" class="dashboard-section d-none">
+                    <h4 class="mb-4">Product Management</h4>
+                    <!-- Products content -->
+                </div>
+
+                <div id="orders-section" class="dashboard-section d-none">
+                    <h4 class="mb-4">Order Management</h4>
+                    <!-- Orders content -->
+                </div>
+
+                <div id="analytics-section" class="dashboard-section d-none">
+                    <h4 class="mb-4">
+                        <i class="fas fa-chart-bar me-2"></i>Advanced Analytics
+                    </h4>
+                    
+                    <!-- Analytics Overview Cards -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card text-center">
+                                <div class="stats-icon mx-auto" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                                    <i class="fas fa-trending-up"></i>
+                                </div>
+                                <div class="stats-value" id="analyticsRevenue">GHS 0</div>
+                                <div class="stats-label">Total Revenue</div>
+                                <div class="stats-change positive" id="revenueGrowth">+0% this month</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card text-center">
+                                <div class="stats-icon mx-auto" style="background: linear-gradient(135deg, #007bff, #0056b3);">
+                                    <i class="fas fa-shopping-cart"></i>
+                                </div>
+                                <div class="stats-value" id="analyticsOrders">0</div>
+                                <div class="stats-label">Total Orders</div>
+                                <div class="stats-change positive" id="ordersGrowth">+0% this month</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card text-center">
+                                <div class="stats-icon mx-auto" style="background: linear-gradient(135deg, #ffc107, #ff9800);">
+                                    <i class="fas fa-eye"></i>
+                                </div>
+                                <div class="stats-value" id="analyticsViews">0</div>
+                                <div class="stats-label">Total Views</div>
+                                <div class="stats-change positive" id="viewsGrowth">+0% this month</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card text-center">
+                                <div class="stats-icon mx-auto" style="background: linear-gradient(135deg, #6f42c1, #5a2d91);">
+                                    <i class="fas fa-percentage"></i>
+                                </div>
+                                <div class="stats-value" id="analyticsConversion">0%</div>
+                                <div class="stats-label">Conversion Rate</div>
+                                <div class="stats-change positive" id="conversionGrowth">+0% this month</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts Row 1 -->
+                    <div class="row mb-4">
+                        <div class="col-lg-8">
+                            <div class="chart-container">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h5 class="fw-bold mb-0">
+                                        <i class="fas fa-chart-line me-2"></i>Revenue & Orders Trend
+                                    </h5>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <input type="radio" class="btn-check" name="revenueTimeRange" id="revenue7d" value="7d" checked>
+                                        <label class="btn btn-outline-primary" for="revenue7d">7D</label>
+                                        
+                                        <input type="radio" class="btn-check" name="revenueTimeRange" id="revenue30d" value="30d">
+                                        <label class="btn btn-outline-primary" for="revenue30d">30D</label>
+                                        
+                                        <input type="radio" class="btn-check" name="revenueTimeRange" id="revenue90d" value="90d">
+                                        <label class="btn btn-outline-primary" for="revenue90d">90D</label>
+                                    </div>
+                                </div>
+                                <canvas id="revenueChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="chart-container">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-chart-pie me-2"></i>Sales by Category
+                                </h5>
+                                <canvas id="categoryChart" width="300" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts Row 2 -->
+                    <div class="row mb-4">
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-chart-bar me-2"></i>Top Products Performance
+                                </h5>
+                                <canvas id="topProductsChart" width="400" height="300"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="chart-container">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-users me-2"></i>Customer Activity
+                                </h5>
+                                <canvas id="customerActivityChart" width="400" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Charts Row 3 -->
+                    <div class="row mb-4">
+                        <div class="col-lg-8">
+                            <div class="chart-container">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-clock me-2"></i>Hourly Sales Pattern
+                                </h5>
+                                <canvas id="hourlyChart" width="600" height="250"></canvas>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="chart-container">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-star me-2"></i>Review Ratings
+                                </h5>
+                                <canvas id="ratingsChart" width="300" height="250"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Performance Insights -->
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="stats-card">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-lightbulb me-2"></i>Performance Insights
+                                </h5>
+                                <div id="performanceInsights">
+                                    <div class="text-center py-4">
+                                        <div class="spinner-border text-success" role="status">
+                                            <span class="visually-hidden">Generating insights...</span>
+                                        </div>
+                                        <p class="text-muted mt-2">Analyzing your business performance...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI Recommendations -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="stats-card">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-robot me-2"></i>AI Recommendations
+                                </h5>
+                                <div id="sellerAIRecommendations">
+                                    <div class="text-center py-4">
+                                        <div class="spinner-border text-info" role="status">
+                                            <span class="visually-hidden">Generating recommendations...</span>
+                                        </div>
+                                        <p class="text-muted mt-2">Personalizing actions for your store...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="customers-section" class="dashboard-section d-none">
+                    <h4 class="mb-4">
+                        <i class="fas fa-users me-2"></i>My Customers
+                    </h4>
+                    
+                    <!-- Customer Overview Cards -->
+                    <div class="row mb-4" id="customer-overview-cards">
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card text-center">
+                                <div class="stats-icon mx-auto" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stats-value" id="totalCustomers">0</div>
+                                <div class="stats-label">Total Customers</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card text-center">
+                                <div class="stats-icon mx-auto" style="background: linear-gradient(135deg, #007bff, #0056b3);">
+                                    <i class="fas fa-user-plus"></i>
+                                </div>
+                                <div class="stats-value" id="newCustomers">0</div>
+                                <div class="stats-label">New This Month</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card text-center">
+                                <div class="stats-icon mx-auto" style="background: linear-gradient(135deg, #ffc107, #ff9800);">
+                                    <i class="fas fa-redo"></i>
+                                </div>
+                                <div class="stats-value" id="repeatCustomers">0</div>
+                                <div class="stats-label">Repeat Customers</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card text-center">
+                                <div class="stats-icon mx-auto" style="background: linear-gradient(135deg, #6f42c1, #5a2d91);">
+                                    <i class="fas fa-dollar-sign"></i>
+                                </div>
+                                <div class="stats-value" id="avgOrderValue">GHS 0</div>
+                                <div class="stats-label">Avg Order Value</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Customer Filters and Search -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="customerSearch" 
+                                       placeholder="Search customers by name or email..."
+                                       onkeyup="searchCustomers(this.value)">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-filter"></i>
+                                </span>
+                                <select class="form-select" id="customerFilter" onchange="filterCustomers(this.value)">
+                                    <option value="all">All Customers</option>
+                                    <option value="high-value">High Value (>GHS 100)</option>
+                                    <option value="repeat">Repeat Customers</option>
+                                    <option value="recent">Recently Active</option>
+                                    <option value="new">New Customers</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Customers List -->
+                    <div class="stats-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Customer List</h6>
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-outline-success btn-sm" onclick="exportCustomers()">
+                                    <i class="fas fa-download me-2"></i>Export
+                                </button>
+                                <button class="btn btn-outline-info btn-sm" onclick="refreshCustomers()">
+                                    <i class="fas fa-sync-alt me-2"></i>Refresh
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div id="customers-list">
+                            <div class="text-center py-5">
+                                <div class="spinner-border text-success" role="status">
+                                    <span class="visually-hidden">Loading customers...</span>
+                                </div>
+                                <p class="text-muted mt-2">Loading customers...</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="d-flex justify-content-center mt-4" id="customers-pagination">
+                            <!-- Pagination will be generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="reviews-section" class="dashboard-section d-none">
+                    <h4 class="mb-4">
+                        <i class="fas fa-star me-2"></i>Reviews & Ratings
+                    </h4>
+                    
+                    <!-- Reviews Overview -->
+                    <div class="row mb-4">
+                        <div class="col-md-3 mb-3">
+                            <div class="stats-card text-center">
+                                <div class="stats-icon mx-auto" style="background: linear-gradient(135deg, #ffc107, #ff9800);">
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <div class="stats-value" id="averageRating">0.0</div>
+                                <div class="stats-label">Average Rating</div>
+                                <div class="text-muted small" id="totalReviews">0 reviews</div>
+                            </div>
+                        </div>
+                        <div class="col-md-9">
+                            <div class="stats-card">
+                                <h6 class="fw-bold mb-3">Rating Breakdown</h6>
+                                <div id="ratingBreakdown">
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="me-2">5 stars</span>
+                                        <div class="flex-grow-1 mx-2">
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-warning" style="width: 0%" id="rating-5"></div>
+                                            </div>
+                                        </div>
+                                        <span class="text-muted small" id="count-5">0</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="me-2">4 stars</span>
+                                        <div class="flex-grow-1 mx-2">
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-warning" style="width: 0%" id="rating-4"></div>
+                                            </div>
+                                        </div>
+                                        <span class="text-muted small" id="count-4">0</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="me-2">3 stars</span>
+                                        <div class="flex-grow-1 mx-2">
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-warning" style="width: 0%" id="rating-3"></div>
+                                            </div>
+                                        </div>
+                                        <span class="text-muted small" id="count-3">0</span>
+                                    </div>
+                                    <div class="d-flex align-items-center mb-2">
+                                        <span class="me-2">2 stars</span>
+                                        <div class="flex-grow-1 mx-2">
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-warning" style="width: 0%" id="rating-2"></div>
+                                            </div>
+                                        </div>
+                                        <span class="text-muted small" id="count-2">0</span>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="me-2">1 star</span>
+                                        <div class="flex-grow-1 mx-2">
+                                            <div class="progress" style="height: 8px;">
+                                                <div class="progress-bar bg-warning" style="width: 0%" id="rating-1"></div>
+                                            </div>
+                                        </div>
+                                        <span class="text-muted small" id="count-1">0</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Reviews Filter and Actions -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-filter"></i>
+                                </span>
+                                <select class="form-select" id="reviewsFilter" onchange="filterReviews()">
+                                    <option value="all">All Reviews</option>
+                                    <option value="5">5 Stars</option>
+                                    <option value="4">4 Stars</option>
+                                    <option value="3">3 Stars</option>
+                                    <option value="2">2 Stars</option>
+                                    <option value="1">1 Star</option>
+                                    <option value="recent">Most Recent</option>
+                                    <option value="helpful">Most Helpful</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-end">
+                            <button class="btn btn-outline-success" onclick="exportReviews()">
+                                <i class="fas fa-download me-2"></i>Export Reviews
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Reviews List -->
+                    <div class="stats-card">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0">Customer Reviews</h6>
+                            <div class="text-muted small" id="reviewsCount">Loading...</div>
+                        </div>
+                        
+                        <div id="reviewsList">
+                            <div class="text-center py-5">
+                                <div class="spinner-border text-success" role="status">
+                                    <span class="visually-hidden">Loading reviews...</span>
+                                </div>
+                                <p class="text-muted mt-2">Loading reviews...</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Pagination -->
+                        <div class="d-flex justify-content-center mt-4" id="reviewsPagination">
+                            <!-- Pagination will be generated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="settings-section" class="dashboard-section d-none">
+                    <h4 class="mb-4">
+                        <i class="fas fa-cog me-2"></i>Business Settings
+                    </h4>
+                    
+                    <!-- Settings Navigation Tabs -->
+                    <ul class="nav nav-tabs mb-4" id="settingsTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="business-info-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#business-info" type="button" role="tab">
+                                <i class="fas fa-store me-2"></i>Business Info
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="payment-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#payment-settings" type="button" role="tab">
+                                <i class="fas fa-credit-card me-2"></i>Payment
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="notifications-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#notification-settings" type="button" role="tab">
+                                <i class="fas fa-bell me-2"></i>Notifications
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="security-tab" data-bs-toggle="tab" 
+                                    data-bs-target="#security-settings" type="button" role="tab">
+                                <i class="fas fa-shield-alt me-2"></i>Security
+                            </button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="settingsTabContent">
+                        <!-- Business Information Tab -->
+                        <div class="tab-pane fade show active" id="business-info" role="tabpanel">
+                            <div class="stats-card">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-info-circle me-2"></i>Business Information
+                                </h5>
+                                
+                                <form id="businessInfoForm">
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="businessName" class="form-label">Business Name *</label>
+                                            <input type="text" class="form-control" id="businessName" required>
+                </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="businessCategory" class="form-label">Category *</label>
+                                            <select class="form-select" id="businessCategory" required>
+                                                <option value="">Select Category</option>
+                                                <option value="Food & Drinks">Food & Drinks</option>
+                                                <option value="Fashion">Fashion</option>
+                                                <option value="Electronics">Electronics</option>
+                                                <option value="Services">Services</option>
+                                                <option value="Books & Stationery">Books & Stationery</option>
+                                                <option value="Health & Wellness">Health & Wellness</option>
+                                                <option value="Transportation">Transportation</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="businessDescription" class="form-label">Description</label>
+                                        <textarea class="form-control" id="businessDescription" rows="3" 
+                                                  placeholder="Tell customers about your business..."></textarea>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="businessLocation" class="form-label">Location *</label>
+                                            <select class="form-select" id="businessLocation" required>
+                                                <option value="">Select Location</option>
+                                                <option value="Unity Hall">Unity Hall</option>
+                                                <option value="Africa Hall">Africa Hall</option>
+                                                <option value="Independence Hall">Independence Hall</option>
+                                                <option value="Queen's Hall">Queen's Hall</option>
+                                                <option value="Katanga Hall">Katanga Hall</option>
+                                                <option value="Republic Hall">Republic Hall</option>
+                                                <option value="CCB">CCB</option>
+                                                <option value="Ayeduase">Ayeduase</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="businessPhone" class="form-label">Phone Number</label>
+                                            <input type="tel" class="form-control" id="businessPhone" 
+                                                   placeholder="+233 XX XXX XXXX">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="businessHours" class="form-label">Operating Hours</label>
+                                            <input type="text" class="form-control" id="businessHours" 
+                                                   placeholder="e.g., Mon-Fri: 8AM-6PM">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="deliveryOptions" class="form-label">Delivery Options</label>
+                                            <select class="form-select" id="deliveryOptions">
+                                                <option value="pickup">Pickup Only</option>
+                                                <option value="delivery">Delivery Available</option>
+                                                <option value="both">Both Pickup & Delivery</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="businessLogo" class="form-label">Business Logo/Image</label>
+                                        <input type="file" class="form-control" id="businessLogo" accept="image/*">
+                                        <div class="form-text">Upload a logo or image for your business (optional)</div>
+                                    </div>
+                                    
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-save me-2"></i>Save Changes
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="resetBusinessForm()">
+                                            <i class="fas fa-undo me-2"></i>Reset
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Payment Settings Tab -->
+                        <div class="tab-pane fade" id="payment-settings" role="tabpanel">
+                            <div class="stats-card">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-credit-card me-2"></i>Payment Settings
+                                </h5>
+                                
+                                <form id="paymentSettingsForm">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Configure how you want to receive payments from customers.
+                                    </div>
+                                    
+                                    <h6 class="fw-bold mb-3">Mobile Money Settings</h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="momoProvider" class="form-label">Primary Provider</label>
+                                            <select class="form-select" id="momoProvider">
+                                                <option value="">Select Provider</option>
+                                                <option value="mtn">MTN Mobile Money</option>
+                                                <option value="vodafone">Vodafone Cash</option>
+                                                <option value="airteltigo">AirtelTigo Money</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="momoNumber" class="form-label">Mobile Money Number</label>
+                                            <input type="tel" class="form-control" id="momoNumber" 
+                                                   placeholder="0XX XXX XXXX">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="momoName" class="form-label">Account Name</label>
+                                        <input type="text" class="form-control" id="momoName" 
+                                               placeholder="Name registered with mobile money">
+                                    </div>
+                                    
+                                    <hr class="my-4">
+                                    
+                                    <h6 class="fw-bold mb-3">Bank Account (Optional)</h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="bankName" class="form-label">Bank Name</label>
+                                            <select class="form-select" id="bankName">
+                                                <option value="">Select Bank</option>
+                                                <option value="gcb">GCB Bank</option>
+                                                <option value="ecobank">Ecobank</option>
+                                                <option value="absa">Absa Bank</option>
+                                                <option value="fidelity">Fidelity Bank</option>
+                                                <option value="stanbic">Stanbic Bank</option>
+                                                <option value="uba">UBA Ghana</option>
+                                                <option value="other">Other</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="accountNumber" class="form-label">Account Number</label>
+                                            <input type="text" class="form-control" id="accountNumber">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="accountName" class="form-label">Account Name</label>
+                                        <input type="text" class="form-control" id="accountName">
+                                    </div>
+                                    
+                                    <hr class="my-4">
+                                    
+                                    <h6 class="fw-bold mb-3">Payment Preferences</h6>
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="acceptCash">
+                                            <label class="form-check-label" for="acceptCash">
+                                                Accept Cash Payments
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="requirePaymentBeforeDelivery">
+                                            <label class="form-check-label" for="requirePaymentBeforeDelivery">
+                                                Require payment before delivery/pickup
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-save me-2"></i>Save Payment Settings
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="resetPaymentForm()">
+                                            <i class="fas fa-undo me-2"></i>Reset
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Notifications Tab -->
+                        <div class="tab-pane fade" id="notification-settings" role="tabpanel">
+                            <div class="stats-card">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-bell me-2"></i>Notification Preferences
+                                </h5>
+                                
+                                <form id="notificationSettingsForm">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        Choose how you want to be notified about your business activities.
+                                    </div>
+                                    
+                                    <h6 class="fw-bold mb-3">Order Notifications</h6>
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="emailNewOrders" checked>
+                                            <label class="form-check-label" for="emailNewOrders">
+                                                Email me about new orders
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="smsNewOrders">
+                                            <label class="form-check-label" for="smsNewOrders">
+                                                SMS me about new orders
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="emailOrderUpdates" checked>
+                                            <label class="form-check-label" for="emailOrderUpdates">
+                                                Email me about order status changes
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <hr class="my-4">
+                                    
+                                    <h6 class="fw-bold mb-3">Review Notifications</h6>
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="emailNewReviews" checked>
+                                            <label class="form-check-label" for="emailNewReviews">
+                                                Email me about new reviews
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="emailLowRatings">
+                                            <label class="form-check-label" for="emailLowRatings">
+                                                Alert me about low ratings (3 stars or below)
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <hr class="my-4">
+                                    
+                                    <h6 class="fw-bold mb-3">Marketing Notifications</h6>
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="emailTips">
+                                            <label class="form-check-label" for="emailTips">
+                                                Send me business tips and insights
+                                            </label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="emailPromotions">
+                                            <label class="form-check-label" for="emailPromotions">
+                                                Notify me about platform promotions
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <hr class="my-4">
+                                    
+                                    <h6 class="fw-bold mb-3">Notification Schedule</h6>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label for="quietHoursStart" class="form-label">Quiet Hours Start</label>
+                                            <input type="time" class="form-control" id="quietHoursStart" value="22:00">
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label for="quietHoursEnd" class="form-label">Quiet Hours End</label>
+                                            <input type="time" class="form-control" id="quietHoursEnd" value="07:00">
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="d-flex gap-2">
+                                        <button type="submit" class="btn btn-success">
+                                            <i class="fas fa-save me-2"></i>Save Notification Settings
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="resetNotificationForm()">
+                                            <i class="fas fa-undo me-2"></i>Reset
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <!-- Security Tab -->
+                        <div class="tab-pane fade" id="security-settings" role="tabpanel">
+                            <div class="stats-card">
+                                <h5 class="fw-bold mb-3">
+                                    <i class="fas fa-shield-alt me-2"></i>Security Settings
+                                </h5>
+                                
+                                <div class="row">
+                                    <div class="col-md-6 mb-4">
+                                        <div class="border rounded p-3">
+                                            <h6 class="fw-bold mb-3">Change Password</h6>
+                                            <form id="changePasswordForm">
+                                                <div class="mb-3">
+                                                    <label for="currentPassword" class="form-label">Current Password</label>
+                                                    <input type="password" class="form-control" id="currentPassword" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="newPassword" class="form-label">New Password</label>
+                                                    <input type="password" class="form-control" id="newPassword" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="confirmPassword" class="form-label">Confirm New Password</label>
+                                                    <input type="password" class="form-control" id="confirmPassword" required>
+                                                </div>
+                                                <button type="submit" class="btn btn-warning">
+                                                    <i class="fas fa-key me-2"></i>Change Password
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="col-md-6 mb-4">
+                                        <div class="border rounded p-3">
+                                            <h6 class="fw-bold mb-3">Account Security</h6>
+                                            <div class="mb-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="twoFactorAuth">
+                                                    <label class="form-check-label" for="twoFactorAuth">
+                                                        Enable Two-Factor Authentication
+                                                    </label>
+                                                </div>
+                                                <small class="text-muted">Add extra security to your account</small>
+                                            </div>
+                                            
+                                            <div class="mb-3">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" id="loginNotifications" checked>
+                                                    <label class="form-check-label" for="loginNotifications">
+                                                        Notify me of new logins
+                                                    </label>
+                                                </div>
+                                                <small class="text-muted">Get alerts when someone logs into your account</small>
+                                            </div>
+                                            
+                                            <button type="button" class="btn btn-outline-info" onclick="viewLoginHistory()">
+                                                <i class="fas fa-history me-2"></i>View Login History
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="alert alert-danger">
+                                    <h6 class="fw-bold">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>Danger Zone
+                                    </h6>
+                                    <p class="mb-3">These actions are irreversible. Please be careful.</p>
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-outline-danger" onclick="deactivateAccount()">
+                                            <i class="fas fa-pause me-2"></i>Deactivate Account
+                                        </button>
+                                        <button type="button" class="btn btn-danger" onclick="deleteAccount()">
+                                            <i class="fas fa-trash me-2"></i>Delete Account
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addProductModalLabel">
+                        <i class="fas fa-plus me-2"></i>Add New Product
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addProductForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="productName" class="form-label">Product Name *</label>
+                                    <input type="text" class="form-control" id="productName" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="productPrice" class="form-label">Price (GHS) *</label>
+                                    <input type="number" class="form-control" id="productPrice" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="productCategory" class="form-label">Category *</label>
+                                    <select class="form-select" id="productCategory" required>
+                                        <option value="">Select Category</option>
+                                        <option value="food">Food & Beverages</option>
+                                        <option value="services">Services</option>
+                                        <option value="retail">Retail</option>
+                                        <option value="electronics">Electronics</option>
+                                        <option value="fashion">Fashion</option>
+                                        <option value="books">Books & Stationery</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="productStock" class="form-label">Stock Quantity</label>
+                                    <input type="number" class="form-control" id="productStock" min="0" value="1">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="productDescription" rows="3" placeholder="Describe your product..."></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label for="productImage" class="form-label">Product Image</label>
+                            <input type="file" class="form-control" id="productImage" accept="image/*">
+                            <div class="form-text">Upload a clear image of your product (optional)</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="productAvailable" checked>
+                                    <label class="form-check-label" for="productAvailable">
+                                        Available for purchase
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="productFeatured">
+                                    <label class="form-check-label" for="productFeatured">
+                                        Feature this product
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="saveProduct()">
+                        <i class="fas fa-save me-2"></i>Save Product
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div class="modal fade" id="editProductModal" tabindex="-1" aria-labelledby="editProductModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editProductModalLabel">
+                        <i class="fas fa-edit me-2"></i>Edit Product
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editProductForm">
+                        <input type="hidden" id="editProductId">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editProductName" class="form-label">Product Name *</label>
+                                    <input type="text" class="form-control" id="editProductName" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editProductPrice" class="form-label">Price (GHS) *</label>
+                                    <input type="number" class="form-control" id="editProductPrice" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editProductCategory" class="form-label">Category *</label>
+                                    <select class="form-select" id="editProductCategory" required>
+                                        <option value="">Select Category</option>
+                                        <option value="food">Food & Beverages</option>
+                                        <option value="services">Services</option>
+                                        <option value="retail">Retail</option>
+                                        <option value="electronics">Electronics</option>
+                                        <option value="fashion">Fashion</option>
+                                        <option value="books">Books & Stationery</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="editProductStock" class="form-label">Stock Quantity</label>
+                                    <input type="number" class="form-control" id="editProductStock" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="editProductDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="editProductDescription" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="editProductAvailable">
+                                    <label class="form-check-label" for="editProductAvailable">
+                                        Available for purchase
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="editProductFeatured">
+                                    <label class="form-check-label" for="editProductFeatured">
+                                        Feature this product
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="updateProduct()">
+                        <i class="fas fa-save me-2"></i>Update Product
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Details Modal -->
+    <div class="modal fade" id="customerDetailsModal" tabindex="-1" aria-labelledby="customerDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="customerDetailsModalLabel">
+                        <i class="fas fa-user me-2"></i>Customer Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="customer-details-content">
+                        <!-- Customer details will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Customer Modal -->
+    <div class="modal fade" id="messageCustomerModal" tabindex="-1" aria-labelledby="messageCustomerModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="messageCustomerModalLabel">
+                        <i class="fas fa-envelope me-2"></i>Message Customer
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="messageCustomerForm">
+                        <input type="hidden" id="messageCustomerId">
+                        <div class="mb-3">
+                            <label for="messageSubject" class="form-label">Subject</label>
+                            <input type="text" class="form-control" id="messageSubject" placeholder="Enter message subject...">
+                        </div>
+                        <div class="mb-3">
+                            <label for="messageType" class="form-label">Message Type</label>
+                            <select class="form-select" id="messageType">
+                                <option value="message">General Message</option>
+                                <option value="follow_up">Follow Up</option>
+                                <option value="compliment">Compliment</option>
+                                <option value="note">Internal Note</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="messageContent" class="form-label">Message</label>
+                            <textarea class="form-control" id="messageContent" rows="5" 
+                                      placeholder="Type your message here..." required></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" onclick="sendCustomerMessage()">
+                        <i class="fas fa-paper-plane me-2"></i>Send Message
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Customer Tag Modal -->
+    <div class="modal fade" id="addTagModal" tabindex="-1" aria-labelledby="addTagModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addTagModalLabel">
+                        <i class="fas fa-tag me-2"></i>Add Customer Tag
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addTagForm">
+                        <input type="hidden" id="tagCustomerId">
+                        <input type="hidden" id="tagBusinessId">
+                        <div class="mb-3">
+                            <label for="tagName" class="form-label">Tag Name</label>
+                            <input type="text" class="form-control" id="tagName" placeholder="e.g., VIP, Regular, New" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="tagColor" class="form-label">Tag Color</label>
+                            <input type="color" class="form-control form-control-color" id="tagColor" value="#007bff">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary" onclick="addCustomerTag()">
+                        <i class="fas fa-plus me-2"></i>Add Tag
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating FAQ Button -->
+    <div id="floating-faq-btn" class="position-fixed" style="right: 20px; bottom: 20px; z-index: 1050;">
+        <button class="btn btn-success btn-lg rounded-circle shadow-lg pulse-animation" onclick="showAIFAQModal(event)" title="AI Assistant - Ask any questions" style="width: 70px; height: 70px; font-size: 24px;">
+            <i class="fas fa-robot"></i>
+        </button>
+    </div>
+
+    <style>
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+        
+        #floating-faq-btn button:hover {
+            transform: scale(1.1);
+            transition: transform 0.2s ease;
+        }
+    </style>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Include existing JS files -->
+    <script src="js/data/mock-data.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/user-roles.js"></script>
+    <script src="js/ai-faq.js"></script>
+    <script src="js/seller-metrics.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/crm.js"></script>
+    <script src="js/seller-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - KNUST Enterprise Hub</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/modern.css">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .auth-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            min-height: 700px;
+        }
+        
+        .auth-left {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        
+        .auth-right {
+            flex: 1.2;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: visible;
+            max-height: none;
+        }
+        
+        .logo {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: white;
+        }
+        
+        .welcome-text {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+        }
+        
+        .feature-list li {
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .feature-list i {
+            margin-right: 0.8rem;
+            width: 20px;
+        }
+        
+        .form-title {
+            font-size: 2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-subtitle {
+            color: #6c757d;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 0.75rem 1rem;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        
+        .input-group-text {
+            border: 2px solid #e9ecef;
+            border-right: none;
+            background: #f8f9fa;
+            border-radius: 10px 0 0 10px;
+        }
+        
+        .input-group .form-control {
+            border-left: none;
+            border-radius: 0 10px 10px 0;
+        }
+        
+        .input-group:focus-within .input-group-text {
+            border-color: #28a745;
+        }
+        
+        .btn-register {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            color: white;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+        
+        .role-selection {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .role-option {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem;
+            border: 2px solid #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .role-option:hover {
+            border-color: #28a745;
+            background-color: #f8fff9;
+        }
+        
+        .role-option.selected {
+            border-color: #28a745;
+            background-color: #f0fdf4;
+        }
+        
+        .role-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f8f9fa;
+            border-radius: 8px;
+            color: #28a745;
+            font-size: 18px;
+            margin-right: 1rem;
+        }
+        
+        .role-info h6 {
+            margin: 0 0 4px 0;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .role-info small {
+            color: #6c757d;
+            font-size: 0.85rem;
+        }
+        
+        .divider {
+            text-align: center;
+            margin: 1.5rem 0;
+            position: relative;
+        }
+        
+        .divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: #e9ecef;
+        }
+        
+        .divider span {
+            background: white;
+            padding: 0 1rem;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+
+        
+        .auth-links {
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .auth-links a {
+            color: #28a745;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        
+        .auth-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .back-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        
+        .form-check-input:checked {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        
+        .password-toggle {
+            cursor: pointer;
+            color: #6c757d;
+            transition: color 0.3s ease;
+        }
+        
+        .password-toggle:hover {
+            color: #28a745;
+        }
+        
+        .terms-text {
+            font-size: 0.85rem;
+            color: #6c757d;
+            line-height: 1.4;
+        }
+        
+        .terms-text a {
+            color: #28a745;
+            text-decoration: none;
+        }
+        
+        .terms-text a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Ensure form inputs are visible and properly styled */
+        .form-control {
+            display: block !important;
+            visibility: visible !important;
+            opacity: 1 !important;
+            height: auto !important;
+            min-height: 38px !important;
+            background-color: white !important;
+        }
+        
+        .input-group {
+            display: flex !important;
+            visibility: visible !important;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem !important;
+            display: block !important;
+        }
+        
+        .form-label {
+            display: block !important;
+            margin-bottom: 0.5rem !important;
+        }
+        
+        @media (max-width: 768px) {
+            .auth-container {
+                flex-direction: column;
+                margin: 1rem;
+                max-height: none;
+            }
+            
+            .auth-left {
+                padding: 2rem;
+                min-height: 200px;
+            }
+            
+            .auth-right {
+                padding: 2rem;
+                max-height: none;
+            }
+            
+            .back-link {
+                position: relative;
+                top: 0;
+                left: 0;
+                display: inline-block;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <a href="index.html" class="back-link">
+        <i class="fas fa-arrow-left me-2"></i>Back to Home
+    </a>
+    
+    <div class="auth-container">
+        <!-- Left Side - Branding -->
+        <div class="auth-left">
+            <div class="logo">
+                <i class="fas fa-graduation-cap me-2"></i>
+                KNUST Enterprise Hub
+            </div>
+            <p class="welcome-text">
+                Join thousands of student entrepreneurs building their future. Start your journey in the KNUST business community today!
+            </p>
+            <ul class="feature-list">
+                <li><i class="fas fa-check"></i>Free account setup</li>
+                <li><i class="fas fa-check"></i>Instant verification</li>
+                <li><i class="fas fa-check"></i>Seller dashboard</li>
+                <li><i class="fas fa-check"></i>Mobile money payments</li>
+            </ul>
+        </div>
+        
+        <!-- Right Side - Registration Form -->
+        <div class="auth-right">
+            <h2 class="form-title">Create Account</h2>
+            <p class="form-subtitle">Join the KNUST entrepreneurship community</p>
+            
+            <form id="registerForm">
+                <!-- Personal Information -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="firstName" class="form-label">First Name *</label>
+                            <input type="text" class="form-control" id="firstName" 
+                                   placeholder="Enter your first name" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="lastName" class="form-label">Last Name *</label>
+                            <input type="text" class="form-control" id="lastName" 
+                                   placeholder="Enter your last name" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="username" class="form-label">Username *</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-user"></i>
+                        </span>
+                        <input type="text" class="form-control" id="username" 
+                               placeholder="Choose a unique username" required minlength="3">
+                    </div>
+                    <div class="form-text">This will be your unique identifier on the platform</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email" class="form-label">Email *</label>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="fas fa-envelope"></i>
+                        </span>
+                        <input type="email" class="form-control" id="email" 
+                               placeholder="you@example.com" required>
+                    </div>
+                    <div class="form-text">Enter a valid email address</div>
+                </div>
+                
+                <!-- Student Information -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="indexNumber" class="form-label">Index Number (optional)</label>
+                            <input type="text" class="form-control" id="indexNumber" 
+                                   placeholder="e.g., 20512345" pattern="[0-9]{8,10}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="phoneNumber" class="form-label">Phone Number *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">+233</span>
+                                <input type="tel" class="form-control" id="phoneNumber" 
+                                       placeholder="257270471" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group">
+                            <label for="hallOfResidence" class="form-label">Hall of Residence *</label>
+                            <select class="form-select" id="hallOfResidence" required>
+                                <option value="">Select your hall</option>
+                                <option value="Unity Hall">Unity Hall</option>
+                                <option value="University Hall">University Hall</option>
+                                <option value="Republic Hall">Republic Hall</option>
+                                <option value="Independence Hall">Independence Hall</option>
+                                <option value="Queen Elizabeth II Hall">Queen Elizabeth II Hall</option>
+                                <option value="Africa Hall">Africa Hall</option>
+                                <option value="Jean Nelson Aka Hall">Jean Nelson Aka Hall</option>
+                                <option value="Brunei Hall">Brunei Hall</option>
+                                <option value="Katanga Hall">Katanga Hall</option>
+                                <option value="CCB Hostel">CCB Hostel</option>
+                                <option value="Off Campus">Off Campus</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Account Type -->
+                <div class="form-group">
+                    <label class="form-label">Account Type</label>
+                    <div class="d-flex gap-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="accountType" id="accountTypeBuyer" value="buyer" checked required>
+                            <label class="form-check-label" for="accountTypeBuyer">Buyer</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="accountType" id="accountTypeSeller" value="seller">
+                            <label class="form-check-label" for="accountTypeSeller">Seller</label>
+                        </div>
+                    </div>
+                    <div class="form-text">You can add services later when registering a business.</div>
+                </div>
+                
+                <!-- Password -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="password" class="form-label">Password *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" class="form-control" id="password" 
+                                       placeholder="At least 6 chars, letters and numbers" required minlength="6" pattern="(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}">
+                                <span class="input-group-text password-toggle" onclick="togglePassword('password', 'passwordToggleIcon1')">
+                                    <i class="fas fa-eye" id="passwordToggleIcon1"></i>
+                                </span>
+                            </div>
+                            <div class="form-text">Must include at least one letter and one number</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="confirmPassword" class="form-label">Confirm Password *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">
+                                    <i class="fas fa-lock"></i>
+                                </span>
+                                <input type="password" class="form-control" id="confirmPassword" 
+                                       placeholder="Confirm your password" required>
+                                <span class="input-group-text password-toggle" onclick="togglePassword('confirmPassword', 'passwordToggleIcon2')">
+                                    <i class="fas fa-eye" id="passwordToggleIcon2"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Terms Agreement -->
+                <div class="form-group">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                        <label class="form-check-label terms-text" for="agreeTerms">
+                            I agree to the <a href="#" target="_blank">Terms of Service</a> and 
+                            <a href="#" target="_blank">Privacy Policy</a>. I confirm that I am a KNUST student 
+                            and the information provided is accurate.
+                        </label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-register" id="registerBtn">
+                    <i class="fas fa-user-plus me-2"></i>Create Account
+                </button>
+            </form>
+            
+
+            
+
+            
+            <div class="auth-links">
+                Already have an account? <a href="login.html">Sign in here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Include utility scripts -->
+    <script src="js/loading.js"></script>
+    <script src="js/error-handler.js"></script>
+    
+    <script>
+        // Role selection handling
+        document.querySelectorAll('.role-option').forEach(option => {
+            option.addEventListener('click', function() {
+                const checkbox = this.querySelector('input[type="checkbox"]');
+                checkbox.checked = !checkbox.checked;
+                
+                if (checkbox.checked) {
+                    this.classList.add('selected');
+                } else {
+                    this.classList.remove('selected');
+                }
+            });
+        });
+        
+        // Password visibility toggle
+        function togglePassword(inputId, iconId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = document.getElementById(iconId);
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+        
+
+        
+        // Form validation
+        function validateForm() {
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const email = document.getElementById('email').value;
+            const firstName = document.getElementById('firstName').value.trim();
+            const lastName = document.getElementById('lastName').value.trim();
+            const hall = document.getElementById('hallOfResidence').value.trim();
+            const indexNumber = document.getElementById('indexNumber').value;
+            const phoneRaw = document.getElementById('phoneNumber').value.trim();
+            
+            // Username validation
+            if (!username || username.length < 3) {
+                showAlert('Username must be at least 3 characters long', 'danger');
+                return false;
+            }
+            
+            // Ensure account type selected
+            const accountTypeSelected = document.querySelector('input[name="accountType"]:checked');
+            if (!accountTypeSelected) {
+                showAlert('Please choose Buyer or Seller', 'danger');
+                return false;
+            }
+            
+            // Password validation: min 6 chars, at least one letter and one number
+            const passwordRegex = /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d@$!%*#?&]{6,}$/;
+            if (!passwordRegex.test(password)) {
+                showAlert('Password must be at least 6 characters and include letters and numbers', 'danger');
+                return false;
+            }
+            
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match', 'danger');
+                return false;
+            }
+            
+            // General email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showAlert('Please enter a valid email address', 'danger');
+                return false;
+            }
+
+            // First/Last name validation (backend requires >= 2 chars)
+            if (firstName.length < 2) {
+                showAlert('First name must be at least 2 characters long', 'danger');
+                return false;
+            }
+            if (lastName.length < 2) {
+                showAlert('Last name must be at least 2 characters long', 'danger');
+                return false;
+            }
+
+            // Hall of residence required
+            if (!hall) {
+                showAlert('Hall of residence is required', 'danger');
+                return false;
+            }
+
+            // Phone validation (Ghana): +233XXXXXXXXX or 0XXXXXXXXX (10 digits)
+            const ghPhoneRegex = /^(\+233\d{9}|0\d{9})$/;
+            const phoneNoSpaces = phoneRaw.replace(/\s+/g, '');
+            if (!ghPhoneRegex.test(phoneNoSpaces)) {
+                showAlert('Please provide a valid phone number', 'danger');
+                return false;
+            }
+            
+            // Index number validation (optional)
+            if (indexNumber && (indexNumber.length < 8 || indexNumber.length > 10 || !/^\d+$/.test(indexNumber))) {
+                showAlert('Please enter a valid index number (8-10 digits) or leave it blank', 'danger');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // Registration form submission
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!validateForm()) {
+                return;
+            }
+            
+            const registerBtn = document.getElementById('registerBtn');
+            
+            // Collect form data
+            const accountType = document.querySelector('input[name="accountType"]:checked')?.value || 'buyer';
+            // Map to snake_case and omit empty optionals for backend compatibility
+            // Normalize phone to E.164-like if needed
+            const rawPhone = document.getElementById('phoneNumber').value?.trim() || '';
+            const phoneDigits = rawPhone.replace(/\s+/g, '');
+            const normalizedPhone = phoneDigits.startsWith('+233')
+                ? phoneDigits
+                : (phoneDigits.startsWith('0') && phoneDigits.length === 10 ? `+233${phoneDigits.slice(1)}` : phoneDigits);
+            const payload = {
+                username: document.getElementById('username').value?.trim(),
+                first_name: document.getElementById('firstName').value?.trim(),
+                last_name: document.getElementById('lastName').value?.trim(),
+                email: document.getElementById('email').value?.trim(),
+                phone_number: normalizedPhone,
+                department: 'N/A',
+                hall_of_residence: document.getElementById('hallOfResidence').value?.trim(),
+                role: accountType,
+                roles: [accountType],
+                password: document.getElementById('password').value,
+                password_confirmation: document.getElementById('confirmPassword').value
+            };
+            const idx = document.getElementById('indexNumber').value?.trim();
+            if (idx) payload.index_number = idx;
+            // Remove empty strings/nulls
+            Object.keys(payload).forEach(k => { if (payload[k] === '' || payload[k] == null) delete payload[k]; });
+            
+            try {
+                showButtonLoading(registerBtn, 'Creating account...');
+                
+                // Call your backend API
+                const response = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(payload)
+                });
+                
+                let data = {};
+                try { data = await response.json(); } catch(_) { data = {}; }
+                
+                if (response.ok) {
+                    // Store token and user data
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('currentUser', JSON.stringify(data.user));
+                    // Capture registration for admin fallback bucket
+                    try {
+                        const regKey = 'registered_users';
+                        const bucket = JSON.parse(localStorage.getItem(regKey) || '[]');
+                        if (!bucket.find(u => String(u.id) === String(data.user.id))) {
+                            bucket.unshift({ id: data.user.id, username: data.user.username, email: data.user.email, roles: data.user.roles || ['buyer'] });
+                            localStorage.setItem(regKey, JSON.stringify(bucket));
+                        }
+                    } catch (_) {}
+                    
+                    // Update auth manager with new user (auto-login)
+                    if (window.authManager) {
+                        window.authManager.currentUser = data.user;
+                        window.authManager.token = data.token;
+                        window.authManager.updateUI();
+                    }
+                    
+                    const userName = (data.user?.firstName && data.user.firstName.trim()) || data.user?.username || 'User';
+                    sessionStorage.setItem('welcomeShown', 'true');
+                    const roles = data.user?.roles || ['buyer'];
+                    const roleNames = roles.map(role => {
+                        const roleMap = {
+                            'buyer': 'Buyer',
+                            'seller': 'Seller', 
+                            'service_provider': 'Service Provider',
+                            'admin': 'Administrator'
+                        };
+                        return roleMap[role] || role;
+                    }).join(', ');
+                    
+                    showAlert(`Welcome ${userName}! Your account has been created with ${roleNames} role(s).`, 'success');
+                    
+                    setTimeout(() => {
+                        // Redirect based on user roles with priority: Admin > Everyone else to marketplace
+                        if (roles.includes('admin')) {
+                            window.location.href = 'admin.html';
+                        } else {
+                            // Do not force sellers/service providers into business registration
+                            window.location.href = 'marketplace.html';
+                        }
+                    }, 2000);
+                } else {
+                    const details = Array.isArray(data?.details) ? data.details.join('\n') : '';
+                    const message = details || data.error || `Registration failed (HTTP ${response.status})`;
+                    throw new Error(message);
+                }
+                
+            } catch (error) {
+                console.error('Registration error:', error);
+                showAlert(error.message || 'Registration failed. Please try again.', 'danger');
+            } finally {
+                hideButtonLoading(registerBtn);
+            }
+        });
+        
+        // Auto-focus first name field
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('firstName').focus();
+        });
+    </script>
+</body>
+</html>

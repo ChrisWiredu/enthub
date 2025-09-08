@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KNUST Student Enterprise Hub</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="css/modern.css">
+
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="fas fa-graduation-cap me-2"></i>KNUST Enterprise Hub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="index.html">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="marketplace.html">
+                            <i class="fas fa-shopping-cart me-1"></i>Marketplace
+                        </a>
+                    </li>
+                    <li class="nav-item" id="sell-nav" style="display: none;">
+                        <a class="nav-link" href="seller-dashboard.html">
+                            <i class="fas fa-store me-1"></i>Sell
+                        </a>
+                    </li>
+                    <li class="nav-item" id="register-business-nav" style="display: none;">
+                        <a class="nav-link" href="register-business.html">
+                            <i class="fas fa-plus me-1"></i>Register Business
+                        </a>
+                    </li>
+                    
+                </ul>
+                <ul class="navbar-nav">
+                    <!-- Cart -->
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative" href="#" id="cartToggle">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCount">0</span>
+                        </a>
+                    </li>
+                    
+                    <!-- Auth Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="user-dropdown" data-bs-toggle="dropdown">Username</a>
+                        <div class="dropdown-menu" id="authDropdownMenu" aria-labelledby="user-dropdown"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Business List Page -->
+    <main id="business-list">
+        <!-- Hero Section -->
+        <section class="hero-section text-center">
+            <div class="container">
+                <h1 class="display-3 fw-bold slide-in-left">KNUST Student Enterprise Hub</h1>
+                <p class="lead slide-in-right">Discover amazing products and services from your fellow KNUST students</p>
+                
+                <!-- Enhanced Search Section -->
+                <div class="search-box fade-in">
+                    <i class="fas fa-search text-muted"></i>
+                    <input type="text" id="globalSearch" placeholder="Search for businesses, products, or services..." 
+                           class="flex-fill">
+                    <select id="categoryFilter" class="form-select" style="max-width: 200px;">
+                        <option value="">All Categories</option>
+                        <option value="Food & Drinks">🍕 Food & Drinks</option>
+                        <option value="Fashion">👕 Fashion</option>
+                        <option value="Electronics">💻 Electronics</option>
+                        <option value="Services">🛠️ Services</option>
+                        <option value="Books & Stationery">📚 Books</option>
+                        <option value="Health & Wellness">💪 Health</option>
+                        <option value="Transportation">🚗 Transportation</option>
+                        <option value="Academic Services">🎓 Academic</option>
+                    </select>
+                    <select id="locationFilter" class="form-select" style="max-width: 150px;">
+                        <option value="">All Locations</option>
+                        <option value="Unity Hall">Unity Hall</option>
+                        <option value="Africa Hall">Africa Hall</option>
+                        <option value="Independence Hall">Independence Hall</option>
+                        <option value="CCB">CCB</option>
+                        <option value="Ayeduase">Ayeduase</option>
+                        <option value="Kotei">Kotei</option>
+                        <option value="Off Campus">Off Campus</option>
+                    </select>
+                    <button type="button" class="btn btn-primary" onclick="performSearch()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="toggleAdvancedFilters()">
+                        <i class="fas fa-sliders-h"></i>
+                    </button>
+                </div>
+                
+                <!-- Advanced Filters Panel -->
+                <div class="advanced-filters-panel" id="advancedFiltersPanel" style="display: none;">
+                    <div class="row mt-3">
+                        <div class="col-md-3">
+                            <label class="form-label">Price Range</label>
+                            <div class="d-flex align-items-center">
+                                <input type="number" class="form-control form-control-sm me-1" placeholder="Min" id="minPrice">
+                                <span class="mx-1">-</span>
+                                <input type="number" class="form-control form-control-sm ms-1" placeholder="Max" id="maxPrice">
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Rating</label>
+                            <select class="form-select form-select-sm" id="ratingFilter">
+                                <option value="">Any Rating</option>
+                                <option value="4.5">4.5+ Stars</option>
+                                <option value="4.0">4.0+ Stars</option>
+                                <option value="3.5">3.5+ Stars</option>
+                                <option value="3.0">3.0+ Stars</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Sort By</label>
+                            <select class="form-select form-select-sm" id="sortFilter">
+                                <option value="name">Name (A-Z)</option>
+                                <option value="rating">Highest Rated</option>
+                                <option value="reviews">Most Reviews</option>
+                                <option value="location">Location</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Quick Filters</label>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <input type="checkbox" class="btn-check" id="studentDiscount" autocomplete="off">
+                                <label class="btn btn-outline-success" for="studentDiscount">Student Discount</label>
+                                
+                                <input type="checkbox" class="btn-check" id="deliveryAvailable" autocomplete="off">
+                                <label class="btn btn-outline-info" for="deliveryAvailable">Delivery</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Quick Stats -->
+                <div class="row mt-5 fade-in">
+                    <div class="col-md-3 col-6">
+                        <div class="text-white-50">
+                            <div class="h2 fw-bold" id="businessCount">500+</div>
+                            <div>Student Businesses</div>
+                    </div>
+            </div>
+                    <div class="col-md-3 col-6">
+                        <div class="text-white-50">
+                            <div class="h2 fw-bold">1000+</div>
+                            <div>Products & Services</div>
+        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="text-white-50">
+                            <div class="h2 fw-bold">5000+</div>
+                            <div>Happy Students</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-6">
+                        <div class="text-white-50">
+                            <div class="h2 fw-bold">24/7</div>
+                            <div>Support Available</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Categories Section -->
+        <section class="container my-5">
+            <div class="row">
+                <div class="col-12">
+                    <h2 class="text-center mb-4 fade-in">Popular Categories</h2>
+                    <div class="row g-3">
+                        <div class="col-lg-2 col-md-4 col-6 fade-in">
+                            <div class="card text-center hover-lift category-card" onclick="filterByCategory('Food & Drinks')">
+                                <div class="card-body p-3">
+                                    <i class="fas fa-utensils fa-2x text-success mb-2"></i>
+                                    <h6 class="card-title mb-0">Food & Drinks</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6 fade-in">
+                            <div class="card text-center hover-lift category-card" onclick="filterByCategory('Fashion')">
+                                <div class="card-body p-3">
+                                    <i class="fas fa-tshirt fa-2x text-success mb-2"></i>
+                                    <h6 class="card-title mb-0">Fashion</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6 fade-in">
+                            <div class="card text-center hover-lift category-card" onclick="filterByCategory('Electronics')">
+                                <div class="card-body p-3">
+                                    <i class="fas fa-laptop fa-2x text-success mb-2"></i>
+                                    <h6 class="card-title mb-0">Electronics</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6 fade-in">
+                            <div class="card text-center hover-lift category-card" onclick="filterByCategory('Services')">
+                                <div class="card-body p-3">
+                                    <i class="fas fa-tools fa-2x text-success mb-2"></i>
+                                    <h6 class="card-title mb-0">Services</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6 fade-in">
+                            <div class="card text-center hover-lift category-card" onclick="filterByCategory('Books & Stationery')">
+                                <div class="card-body p-3">
+                                    <i class="fas fa-book fa-2x text-success mb-2"></i>
+                                    <h6 class="card-title mb-0">Books</h6>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-2 col-md-4 col-6 fade-in">
+                            <div class="card text-center hover-lift category-card" onclick="filterByCategory('Health & Wellness')">
+                                <div class="card-body p-3">
+                                    <i class="fas fa-heartbeat fa-2x text-success mb-2"></i>
+                                    <h6 class="card-title mb-0">Health</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Featured Businesses Section -->
+        <section class="container my-5">
+            <div class="d-flex justify-content-between align-items-center mb-5">
+                <div>
+                    <h2 class="mb-1">Featured Businesses</h2>
+                    <p class="text-muted">Discover top-rated student enterprises on campus</p>
+                </div>
+                <a href="register-business.html" class="btn btn-primary hover-glow">
+                    <i class="fas fa-plus me-2"></i> Register Your Business
+            </a>
+        </div>
+
+        <!-- AI Recommendations Section -->
+        <div id="recommendations-section" class="mb-5">
+            <!-- AI recommendations will be populated here by JavaScript -->
+        </div>
+
+
+
+            <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 row-cols-xl-4 g-4" id="businessGrid">
+            <!-- Business Card 1 -->
+            <div class="col">
+                <div class="card h-100 fade-in">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjNENBRjUwIi8+Cjx0ZXh0IHg9IjE1MCIgeT0iMTAwIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMjQiIGZpbGw9IndoaXRlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+TG9zIEJhcmJhZG9zPC90ZXh0Pgo8L3N2Zz4=" class="card-img-top business-card-img" alt="Los Barbados">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">Los Barbados</h5>
+                            <span class="badge category-badge">Food & Drinks</span>
+                        </div>
+                        <p class="card-text text-muted small">Delicious homemade meals delivered to your hostel at affordable prices.</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="rating-star">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                    (24)
+                                </span>
+                            </div>
+                            <span class="text-muted small">
+                                <i class="fas fa-map-marker-alt"></i> Unity Hall
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <a href="#business-detail" class="btn btn-sm btn-outline-primary w-100">
+                            View Business
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Business Card 2 -->
+            <div class="col">
+                <div class="card h-100 fade-in">
+                    <img src="https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f" class="card-img-top business-card-img" alt="Tech Solutions">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">Ayeduase Tech Solutions</h5>
+                            <span class="badge category-badge">Electronics</span>
+                        </div>
+                        <p class="card-text text-muted small">Laptop repairs, phone screen replacements, and software installations.</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="rating-star">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star-half-alt"></i>
+                                    (37)
+                                </span>
+                            </div>
+                            <span class="text-muted small">
+                                <i class="fas fa-map-marker-alt"></i> CCB
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <a href="#business-detail" class="btn btn-sm btn-outline-primary w-100">
+                            View Business
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+         <!-- Business Card 3 -->
+            <div class="col">
+                <div class="card h-100 fade-in">
+                    <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f" class="card-img-top business-card-img" alt="Fashion Hub">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title mb-0">Kwaku's Thrift Collections</h5>
+                            <span class="badge category-badge">Fashion</span>
+                        </div>
+                        <p class="card-text text-muted small">Trendy clothes and accessories for students at student-friendly prices.</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="rating-star">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    (15)
+                                </span>
+                            </div>
+                            <span class="text-muted small">
+                                <i class="fas fa-map-marker-alt"></i> Africa Hall
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-0">
+                        <a href="#business-detail" class="btn btn-sm btn-outline-primary w-100">
+                            View Business
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>    </main>
+
+    <!-- Business Detail Page -->
+    <main class="container my-4" id="business-detail" style="display: none;">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="row g-0">
+                        <div class="col-md-4">
+                            <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5" class="img-fluid rounded-start h-100" alt="Campus Eats">
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h2 class="card-title">Campus Eats</h2>
+                                        <p class="card-text">
+                                            <small class="text-muted">
+                                                Owned by kwame123
+                                            </small>
+                                        </p>
+                                    </div>
+                                    <span class="badge category-badge">Food & Drinks</span>
+                                </div>
+                                
+                                <p class="card-text mt-3">We provide delicious homemade meals at affordable prices, delivered right to your hostel. Our menu changes daily and we cater to various dietary needs.</p>
+                                
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                    <a href="https://wa.me/233123456789" class="btn btn-success btn-sm">
+                                        <i class="fab fa-whatsapp"></i> WhatsApp
+                                    </a>
+                                    
+                                    <a href="https://instagram.com/campuseats_knust" 
+                                       class="btn btn-danger btn-sm" target="_blank">
+                                        <i class="fab fa-instagram"></i> Instagram
+                                    </a>
+                                    
+                                    <a href="tel:+233123456789" class="btn btn-primary btn-sm">
+                                        <i class="fas fa-phone"></i> Call
+                                    </a>
+                                </div>
+                                
+                                <div class="mt-3">
+                                    <p class="mb-1"><i class="fas fa-map-marker-alt"></i> Mango Road</p>
+                                    <p class="mb-0 text-muted small">
+                                        Registered on January 15, 2025
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Products</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row row-cols-1 row-cols-md-2 g-4">
+                            <div class="col">
+                                <div class="card h-100">
+                                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c" class="card-img-top" alt="Jollof Rice" style="height: 150px; object-fit: cover;">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Jollof Rice with Chicken</h6>
+                                        <p class="card-text text-muted small">Delicious Ghanaian jollof rice with fried chicken and salad</p> 
+                                        <p class="card-text fw-bold">GHS 25.00</p>
+                                        <span class="badge bg-success">
+                                            Available
+                                        </span>
+                                        <button class="btn btn-sm btn-primary mt-2 w-100 add-to-cart" 
+                                                data-name="Jollof Rice with Chicken" 
+                                                data-price="25.00" 
+                                                data-image="https://images.unsplash.com/photo-1546069901-ba9599a7e63c"
+                                                data-business="Campus Eats">
+                                            <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col">
+                                <div class="card h-100">
+                                    <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641" class="card-img-top" alt="Banku with Tilapia" style="height: 150px; object-fit: cover;">
+                                    <div class="card-body">
+                                        <h6 class="card-title">Banku with Tilapia</h6>
+                                        <p class="card-text text-muted small">Traditional banku with grilled tilapia and pepper sauce</p>
+                                        <p class="card-text fw-bold">GHS 30.00</p>
+                                        <span class="badge bg-success">
+                                            Available
+                                        </span>
+                                        <button class="btn btn-sm btn-primary mt-2 w-100 add-to-cart" 
+                                                data-name="Banku with Tilapia" 
+                                                data-price="30.00" 
+                                                data-image="https://images.unsplash.com/photo-1565557623262-b51c2513a641"
+                                                data-business="Campus Eats">
+                                            <i class="fas fa-cart-plus me-1"></i> Add to Cart
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header bg-white">
+                        <h5 class="mb-0">Reviews</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-3">
+                            <h2 class="display-4 fw-bold">4.2</h2>
+                            <div class="rating-star mb-2">
+                                <i class="fas fa-star fa-2x"></i>
+                                <i class="fas fa-star fa-2x"></i>
+                                <i class="fas fa-star fa-2x"></i>
+                                <i class="fas fa-star fa-2x"></i>
+                                <i class="far fa-star fa-2x"></i>
+                            </div>
+                            <p class="text-muted">24 reviews</p>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>Write a Review</h6>
+                            <form method="post">
+                                <div class="mb-3">
+                                    <select name="rating" class="form-select" required>
+                                        <option value="" disabled selected>Select rating</option>
+                                        <option value="5">5 - Excellent</option>
+                                        <option value="4">4 - Very Good</option>
+                                        <option value="3">3 - Good</option>
+                                        <option value="2">2 - Poor</option>
+                                        <option value="1">1 - Very Poor</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <textarea name="comment" class="form-control" rows="3" 
+                                              placeholder="Share your experience..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">Submit Review</button>
+                            </form>
+                        </div>
+                        
+                        <div class="reviews-list">
+                            <h6>Customer Reviews</h6>
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <strong>ama_serwaa</strong>
+                                    <small class="text-muted">Feb 15, 2023</small>
+                                </div>
+                                <div class="rating-star mb-1">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                </div>
+                                <p class="mb-0">The best jollof on campus! Always delivered hot and fresh.</p>
+                            </div>
+                            <div class="border-bottom pb-3 mb-3">
+                                <div class="d-flex justify-content-between mb-1">
+                                    <strong>kwesi_manu</strong>
+                                    <small class="text-muted">Jan 30, 2025</small>
+                                </div>
+                                <div class="rating-star mb-1">
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="fas fa-star"></i>
+                                    <i class="far fa-star"></i>
+                                </div>
+                                <p class="mb-0">Great food, but sometimes delivery takes longer than expected.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <a href="#business-list" class="btn btn-secondary mb-4">Back to Businesses</a>
+    </main>
+
+
+
+    <!-- Unified cart modal is injected automatically by cart-manager.js if missing -->
+
+    <!-- Profile Modal -->
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">User Profile</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center">
+                            <div class="mb-3">
+                                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTUwIiBoZWlnaHQ9IjE1MCIgdmlld0JveD0iMCAwIDE1MCAxNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIxNTAiIGhlaWdodD0iMTUwIiBmaWxsPSIjRjVGNUY1Ii8+CjxjaXJjbGUgY3g9Ijc1IiBjeT0iNjAiIHI9IjIwIiBmaWxsPSIjQ0NDQ0NDIi8+CjxwYXRoIGQ9Ik00MCAxMjBDNDAgMTA1IDU1IDEwNSA3NSAxMDVIMTA1QzEyNSAxMDUgMTQwIDEwNSAxNDAgMTIwVjEzMEg0MFYxMjBaIiBmaWxsPSIjQ0NDQ0NDIi8+Cjx0ZXh0IHg9Ijc1IiB5PSIxNDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzk5OTk5OSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UHJvZmlsZTwvdGV4dD4KPC9zdmc+" class="rounded-circle img-thumbnail" alt="Profile Picture">
+                            </div>
+                            <button class="btn btn-sm btn-outline-primary mb-4">Change Photo</button>
+                            <div class="card shadow-sm">
+                                <div class="card-body">
+                                    <h6 class="card-title">Account Status</h6>
+                                    <span class="badge bg-success">Verified</span>
+                                    <p class="small mt-2">Member since: Jan 2025</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <form>
+                                <div class="row g-3">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">First Name</label>
+                                            <input type="text" class="form-control" placeholder="Chris">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Last Name</label>
+                                            <input type="text" class="form-control" placeholder="Elliot">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Email</label>
+                                    <input type="email" class="form-control" placeholder="cwiredu123@st.knust.edu.gh">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Index Number</label>
+                                    <input type="text" class="form-control" placeholder="8571321">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Hall of Residence/ Hostel</label>
+                                    <select class="form-select">
+                                        <option>Unity Hall</option>
+                                        <option>Africa Hall</option>
+                                        <option>Independence Hall</option>
+                                        <option>Republic Hall</option>
+                                        <option>Katanga Hall</option>
+                                        <option>Kotei</option>
+                                        <option>Ayeduase</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Department</label>
+                                    <input type="text" class="form-control" placeholder="Computer Science">
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Phone Number</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">+233</span>
+                                        <input type="tel" class="form-control" placeholder="25-727-0471">
+                                    </div>
+                                </div>
+                                <!-- User Roles Section -->
+                                <div class="mt-4 pt-3 border-top">
+                                    <h6 class="mb-3">
+                                        <i class="fas fa-user-tag me-2"></i>Your Roles
+                                    </h6>
+                                    <div class="mb-3">
+                                        <label class="form-label">Current Roles</label>
+                                        <div class="form-control-plaintext bg-light p-2 rounded" id="profileRole">Buyer</div>
+                                    </div>
+                                    <button type="button" class="btn btn-outline-success w-100 mb-3" onclick="window.userRoleManager?.showRoleUpgradeModal()">
+                                        <i class="fas fa-arrow-up me-2"></i>Manage Roles
+                                    </button>
+                                </div>
+                                
+                                <div class="text-end">
+                                    <button type="button" class="btn btn-primary">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout Modal -->
+    <div class="modal fade" id="logoutModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Confirm Logout</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-sign-out-alt fa-3x text-primary mb-3"></i>
+                    <h5>Are you sure you want to logout?</h5>
+                    <p>You'll need to sign in again to access your account</p>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary">Yes, Logout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer-knust py-5">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h5>KNUST Student EntHub</h5>
+                    <p>A platform for KNUST students to buy and sell products/services within the campus community.</p>
+                    <div class="social-icons">
+                        <a href="#faq" class="text-white me-3" onclick="showAIFAQModal(event)" title="AI Assistant - Ask any questions">
+                            <i class="fas fa-robot"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#business-list">Browse Businesses</a></li>
+                        <li class="mb-2"><a href="#register-business">Register Business</a></li>
+                        <li class="mb-2"><a href="#categories">Categories</a></li>
+                        <li class="mb-2"><a href="#about">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5>Support</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#faq">FAQs</a></li>
+                        <li class="mb-2"><a href="#contact">Contact Us</a></li>
+                        <li class="mb-2"><a href="#terms">Terms of Service</a></li>
+                        <li class="mb-2"><a href="#privacy">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 mb-4">
+                    <h5>Contact Info</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-map-marker-alt me-2"></i> KNUST Campus, Kumasi</li>
+                        <li class="mb-2"><i class="fas fa-phone me-2"></i> +233 257 270 471</li>
+                        <li class="mb-2"><i class="fas fa-envelope me-2"></i> info@knustenterprise.com</li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="my-4 bg-light">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-start">
+                    <p class="mb-0">&copy; 2025 KNUST Student Enterprise Hub. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <p class="mb-0">Designed with love for KNUST Students</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Mock Data Service -->
+    <script src="js/data/mock-data.js"></script>
+    
+    <!-- Validation JavaScript -->
+    <script src="js/validation.js"></script>
+    
+    <!-- Loading States JavaScript -->
+    <script src="js/loading.js"></script>
+    
+    <!-- Error Handling JavaScript -->
+    <script src="js/error-handler.js"></script>
+    
+    <!-- Authentication JavaScript -->
+    <script src="js/auth.js"></script>
+    
+    <!-- User Roles JavaScript -->
+    <script src="js/user-roles.js"></script>
+    
+    <!-- Transaction History JavaScript -->
+    <script src="js/transaction-history.js"></script>
+    
+    <!-- AI Recommendations JavaScript -->
+    <script src="js/ai-recommendations.js"></script>
+    
+    <!-- Auto-Fill Assistant JavaScript -->
+    <script src="js/autofill-assistant.js"></script>
+    
+    <!-- Seller Metrics JavaScript -->
+    <script src="js/seller-metrics.js"></script>
+    
+    <!-- AI FAQ JavaScript -->
+    <script src="js/ai-faq.js"></script>
+    
+    <!-- Brand Unifier -->
+    <script src="js/brand.js"></script>
+    <!-- Cart Manager JavaScript -->
+    <script src="js/cart-manager.js"></script>
+    
+    <!-- Modern UI JavaScript -->
+    <script src="js/modern-ui.js"></script>
+    
+    <!-- Navigation Functions -->
+    <script src="js/navigation.js"></script>
+    
+    <!-- Payment Modal -->
+    <script src="js/payment.js"></script>
+    
+    <!-- Additional Scripts -->
+    <script>
+        // Functions are now loaded from navigation.js
+        
+        // Fix Browse link as well
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle Browse link
+            const browseLink = document.querySelector('a[href="#business-list"]');
+            if (browseLink) {
+                browseLink.addEventListener('click', function(event) {
+                    event.preventDefault();
+                    
+                    const businessList = document.querySelector('#business-list, .business-list, [class*="business"]');
+                    if (businessList) {
+                        businessList.scrollIntoView({ 
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    } else {
+                        // Scroll to top of page if business list not found
+                        window.scrollTo({ 
+                            top: 0, 
+                            behavior: 'smooth' 
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Business Registration Form Validation
+        const businessForm = document.getElementById('businessRegistrationForm');
+        if (businessForm) {
+            businessForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Collect form data
+            const formData = {
+                businessName: document.getElementById('businessName').value,
+                description: document.getElementById('businessDescription').value,
+                category: document.getElementById('businessCategory').value,
+                location: document.getElementById('location').value,
+                contactNumber: document.getElementById('contactNumber').value,
+                whatsapp: document.getElementById('whatsapp').value,
+                instagram: document.getElementById('instagram').value,
+                logoFile: document.getElementById('businessLogo').files[0]
+            };
+            
+            // Validate form
+            const validator = validateBusinessForm(formData);
+            const submitButton = document.querySelector('#businessRegistrationForm button[type="submit"]');
+            
+            if (validator.isValid()) {
+                // Show loading state on submit button
+                showButtonLoading(submitButton, 'Registering Business...');
+                
+                // Simulate API call delay
+                setTimeout(() => {
+                    // Hide loading state
+                    hideButtonLoading(submitButton);
+                    
+                    // Show success message
+                    const successAlert = document.createElement('div');
+                successAlert.className = 'alert alert-success alert-dismissible fade show mt-3';
+                successAlert.innerHTML = `
+                    <i class="fas fa-check-circle me-2"></i>
+                    Business registration submitted successfully! We'll review your application soon.
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                // Insert success message
+                const form = document.getElementById('businessRegistrationForm');
+                form.parentNode.insertBefore(successAlert, form);
+                
+                // Reset form
+                form.reset();
+                document.getElementById('logoPreviewContainer').style.display = 'none';
+                
+                // Clear any validation states
+                form.querySelectorAll('.is-valid, .is-invalid').forEach(input => {
+                    input.classList.remove('is-valid', 'is-invalid');
+                });
+                
+                // Scroll to success message
+                successAlert.scrollIntoView({ behavior: 'smooth' });
+                
+                    // TODO: Send data to backend here
+                    console.log('Form data ready for submission:', formData);
+                }, 2000); // 2 second delay to show loading state
+            } else {
+                // Show validation errors
+                showValidationErrors(validator.getErrors());
+            }
+        });
+
+        // Logo Preview
+        document.getElementById('businessLogo').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            const preview = document.getElementById('logoPreview');
+            const previewContainer = document.getElementById('logoPreviewContainer');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                }
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.style.display = 'none';
+            }
+        });
+
+        // Shopping Cart Functionality moved to js/cart-manager.js (unified across pages)
+
+        // Navigation between sections
+        function showSection() {
+            const sections = ['business-list', 'business-detail'];
+            const hash = window.location.hash.substring(1) || 'business-list';
+            
+            sections.forEach(section => {
+                const element = document.getElementById(section);
+                if (element) {
+                    element.style.display = section === hash ? 'block' : 'none';
+                }
+            });
+        }
+
+        // Initialize
+        window.addEventListener('load', showSection);
+        window.addEventListener('hashchange', showSection);
+        }
+    </script>
+
+    <!-- Floating FAQ Button - Bottom Position -->
+    <div id="floating-faq-btn" class="position-fixed" style="right: 20px; bottom: 20px; z-index: 1050;">
+        <button class="btn btn-success btn-lg rounded-circle shadow-lg pulse-animation" onclick="showAIFAQModal(event)" title="AI Assistant - Ask any questions" style="width: 70px; height: 70px; font-size: 24px;">
+            <i class="fas fa-robot"></i>
+        </button>
+    </div>
+
+    <style>
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+        
+        #floating-faq-btn button:hover {
+            transform: scale(1.1);
+            transition: transform 0.2s ease;
+        }
+    </style>
+</body>
+</html>

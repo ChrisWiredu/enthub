@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Business Details - KNUST Student Enterprise Hub</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            color: #2c3e50;
+        }
+        
+        .business-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 3rem 0;
+        }
+        
+        .business-logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 20px;
+            border: 4px solid white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            color: #2c3e50;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+        
+        .review-card {
+            border-left: 4px solid #28a745;
+            background: white;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            color: #2c3e50;
+        }
+        
+        .review-card:hover {
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        /* Ensure all card elements have dark text */
+        .card, .card-body, .card-title, .card-text, .card h1, .card h2, .card h3, .card h4, .card h5, .card h6, .card p {
+            color: #2c3e50 !important;
+        }
+        
+        .contact-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border: none;
+            border-radius: 10px;
+            padding: 12px 24px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .contact-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(255, 107, 107, 0.3);
+            color: white;
+        }
+        
+        .add-to-cart-btn {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            border-radius: 10px;
+            padding: 8px 16px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .add-to-cart-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(40, 167, 69, 0.3);
+            color: white;
+        }
+        
+        .tab-content {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        
+        .nav-pills .nav-link.active {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border-radius: 10px;
+        }
+        
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            color: #2c3e50;
+        }
+        
+        .stats-card small {
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="index.html">
+                <i class="fas fa-graduation-cap me-2"></i>KNUST Enterprise Hub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html">
+                            <i class="fas fa-home me-1"></i>Home
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="marketplace.html">
+                            <i class="fas fa-shopping-cart me-1"></i>Marketplace
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <!-- Cart -->
+                    <li class="nav-item me-3">
+                        <a class="nav-link position-relative" href="#" id="cartToggle" onclick="showCart(event)">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="cartCount">0</span>
+                        </a>
+                    </li>
+                    <!-- Auth Dropdown -->
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="user-dropdown" data-bs-toggle="dropdown">Username</a>
+                        <div class="dropdown-menu dropdown-menu-end" id="authDropdownMenu" aria-labelledby="user-dropdown"></div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Business Header -->
+    <div class="business-header" style="margin-top: 0;">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-2">
+                    <img id="businessLogo" src="" alt="Business Logo" class="business-logo img-fluid">
+                </div>
+                <div class="col-md-7">
+                    <h1 id="businessName" class="mb-2"></h1>
+                    <p class="lead mb-2"><span id="businessCategory"></span> <span id="availabilityBadge" class="badge ms-2" style="background:#e6f7ed;color:#198754;border:1px solid #bfe8d2;">Open now</span></p>
+                    <div id="businessRating" class="mb-2"></div>
+                    <p id="businessLocation" class="mb-0">
+                        <i class="fas fa-map-marker-alt me-2"></i>
+                    </p>
+                </div>
+                <div class="col-md-3 text-end">
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="stats-card">
+                                <h4 id="totalProducts" class="text-success mb-1">0</h4>
+                                <small>Products</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stats-card">
+                                <h4 id="totalReviews" class="text-success mb-1">0</h4>
+                                <small>Reviews</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button id="favoriteBtn" class="btn btn-outline-danger flex-fill" onclick="toggleFavoriteBusiness()">
+                            <i class="far fa-heart me-1"></i> Favorite
+                        </button>
+                        <button class="btn contact-btn flex-fill" onclick="contactBusiness()">
+                            <i class="fas fa-phone me-2"></i>Contact Business
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Business Content -->
+    <div class="container my-5">
+        <!-- Photo Gallery / Carousel -->
+        <div id="photoGallery" class="mb-4">
+            <div id="businessCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner" id="businessCarouselInner">
+                    <!-- Slides injected by JS -->
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#businessCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#businessCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+        </div>
+        <!-- Navigation Tabs -->
+        <ul class="nav nav-pills justify-content-center mb-4" id="businessTabs" role="tablist">
+            <li class="nav-item me-2" role="presentation">
+                <button class="nav-link active" id="products-tab" data-bs-toggle="pill" data-bs-target="#products" type="button" role="tab">
+                    <i class="fas fa-shopping-bag me-2"></i>Products & Services
+                </button>
+            </li>
+            <li class="nav-item me-2" role="presentation">
+                <button class="nav-link" id="reviews-tab" data-bs-toggle="pill" data-bs-target="#reviews" type="button" role="tab">
+                    <i class="fas fa-star me-2"></i>Reviews
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="about-tab" data-bs-toggle="pill" data-bs-target="#about" type="button" role="tab">
+                    <i class="fas fa-info-circle me-2"></i>About
+                </button>
+            </li>
+        </ul>
+
+        <!-- Tab Content -->
+        <div class="tab-content" id="businessTabContent">
+            <!-- Products & Services Tab -->
+            <div class="tab-pane fade show active" id="products" role="tabpanel">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h3><i class="fas fa-shopping-bag text-success me-2"></i>Products & Services</h3>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="productSearch" placeholder="Search products/services...">
+                            <button class="btn btn-outline-success" type="button">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Filter Buttons -->
+                <div class="d-flex gap-2 mb-4 flex-wrap">
+                    <button class="btn btn-outline-success active" onclick="filterProducts('all', this)">All</button>
+                    <button class="btn btn-outline-success" onclick="filterProducts('products', this)">Products</button>
+                    <button class="btn btn-outline-success" onclick="filterProducts('services', this)">Services</button>
+                    <button class="btn btn-outline-success" onclick="filterProducts('available', this)">Available</button>
+                </div>
+
+                <!-- Products Grid -->
+                <div id="productsGrid" class="row">
+                    <!-- Products will be loaded here -->
+                </div>
+                <!-- Related Businesses -->
+                <div class="mt-5" id="relatedBusinessesSection" style="display:none;">
+                    <h4 class="mb-3"><i class="fas fa-store me-2 text-success"></i>You may also like</h4>
+                    <div class="row" id="relatedBusinessesGrid"></div>
+                </div>
+            </div>
+
+            <!-- Reviews Tab -->
+            <div class="tab-pane fade" id="reviews" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h3><i class="fas fa-star text-warning me-2"></i>Student Reviews</h3>
+                        <div id="reviewsList">
+                            <!-- Reviews will be loaded here -->
+                        </div>
+                        
+                        <!-- Add Review Form -->
+                        <div class="card mt-4">
+                            <div class="card-header bg-success text-white">
+                                <h5 class="mb-0"><i class="fas fa-edit me-2"></i>Write a Review</h5>
+                            </div>
+                            <div class="card-body">
+                                <form id="reviewForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Rating</label>
+                                        <div class="rating-input">
+                                            <i class="fas fa-star rating-star" data-rating="1"></i>
+                                            <i class="fas fa-star rating-star" data-rating="2"></i>
+                                            <i class="fas fa-star rating-star" data-rating="3"></i>
+                                            <i class="fas fa-star rating-star" data-rating="4"></i>
+                                            <i class="fas fa-star rating-star" data-rating="5"></i>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Review</label>
+                                        <textarea class="form-control" id="reviewText" rows="3" placeholder="Share your experience..."></textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Add photo (optional)</label>
+                                        <input type="file" id="reviewImage" accept="image/*" class="form-control">
+                                        <div class="mt-2" id="reviewImagePreview" style="display:none;">
+                                            <img id="reviewPreviewImg" src="" alt="Preview" style="max-width:160px;border-radius:8px;object-fit:cover;">
+                                        </div>
+                                    </div>
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="fas fa-paper-plane me-2"></i>Submit Review
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <!-- Rating Summary -->
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h2 id="averageRating" class="text-success mb-1">0.0</h2>
+                                <div id="averageRatingStars" class="mb-2"></div>
+                                <p class="text-muted mb-0">Based on <span id="reviewCount">0</span> reviews</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Rating Breakdown -->
+                        <div class="card mt-3">
+                            <div class="card-body">
+                                <h6>Rating Breakdown</h6>
+                                <div id="ratingBreakdown">
+                                    <!-- Rating bars will be here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- About Tab -->
+            <div class="tab-pane fade" id="about" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h3><i class="fas fa-info-circle text-info me-2"></i>About This Business</h3>
+                        <div id="businessDescription" class="mb-4">
+                            <!-- Business description will be loaded here -->
+                        </div>
+                        
+                        <h5>Business Hours</h5>
+                        <div id="businessHours" class="mb-4">
+                            <!-- Business hours will be loaded here -->
+                        </div>
+                        
+                        <h5>Contact Information</h5>
+                        <div id="contactInfo">
+                            <!-- Contact info will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6>Quick Stats</h6>
+                                <div id="businessStats">
+                                    <!-- Stats will be loaded here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart modal is injected by js/cart-manager.js if missing -->
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Mock Data Service -->
+    <script src="js/data/mock-data.js"></script>
+    
+    <!-- Custom Scripts -->
+    <script src="js/cart-manager.js"></script>
+    <script src="js/brand.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/user-roles.js"></script>
+    <script src="js/transaction-history.js"></script>
+    <script src="js/ai-recommendations.js"></script>
+    <script src="js/autofill-assistant.js"></script>
+    <script src="js/seller-metrics.js"></script>
+    <script src="js/ai-faq.js"></script>
+    <script src="js/payment.js"></script>
+    <script src="js/business-page.js"></script>
+    <script src="js/error-handler.js"></script>
+    
+    <style>
+        .rating-star {
+            color: #ddd;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            font-size: 1.5rem;
+            margin-right: 5px;
+        }
+        
+        .rating-star:hover,
+        .rating-star.active {
+            color: #ffc107;
+        }
+        
+        .rating-input {
+            margin-bottom: 10px;
+        }
+    </style>
+
+    <!-- Floating FAQ Button - Bottom Position -->
+    <div id="floating-faq-btn" class="position-fixed" style="right: 20px; bottom: 20px; z-index: 1050;">
+        <button class="btn btn-success btn-lg rounded-circle shadow-lg pulse-animation" onclick="showAIFAQModal(event)" title="AI Assistant - Ask any questions" style="width: 70px; height: 70px; font-size: 24px;">
+            <i class="fas fa-robot"></i>
+        </button>
+    </div>
+
+    <style>
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.7);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(40, 167, 69, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(40, 167, 69, 0);
+            }
+        }
+        
+        #floating-faq-btn button:hover {
+            transform: scale(1.1);
+            transition: transform 0.2s ease;
+        }
+    </style>
+
+</body>
+</html>

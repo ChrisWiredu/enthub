@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Business - KNUST Enterprise Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+        
+        .registration-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+            max-width: 800px;
+            width: 100%;
+            margin: 20px;
+        }
+        
+        .registration-header {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        
+        .registration-header h2 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .registration-header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        
+        .registration-form {
+            padding: 2rem;
+        }
+        
+        .form-step {
+            display: none;
+        }
+        
+        .form-step.active {
+            display: block;
+        }
+        
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            color: #6c757d;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-weight: 600;
+            position: relative;
+        }
+        
+        .step.active {
+            background: #28a745;
+            color: white;
+        }
+        
+        .step.completed {
+            background: #28a745;
+            color: white;
+        }
+        
+        .step::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 100%;
+            width: 20px;
+            height: 2px;
+            background: #e9ecef;
+            margin-left: 10px;
+        }
+        
+        .step:last-child::after {
+            display: none;
+        }
+        
+        .step.completed::after {
+            background: #28a745;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 12px 15px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: #28a745;
+            box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+        }
+        
+        .btn-next, .btn-prev, .btn-submit {
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-weight: 500;
+            border: none;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-next, .btn-submit {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+        }
+        
+        .btn-next:hover, .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-prev {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-prev:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .category-option {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .category-option:hover {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+        
+        .category-option.selected {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+        
+        .category-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .category-icon {
+            font-size: 2rem;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+        
+        .category-name {
+            font-weight: 500;
+            font-size: 14px;
+            color: #495057;
+        }
+        
+        .image-upload {
+            border: 2px dashed #e9ecef;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .image-upload:hover {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+        
+        .image-upload.dragover {
+            border-color: #28a745;
+            background: #f8fff9;
+        }
+        
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 10px;
+            margin: 10px auto;
+            display: none;
+        }
+        
+        .back-link {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+        
+        .back-link:hover {
+            opacity: 1;
+            color: white;
+        }
+        
+        .ai-suggestions {
+            background: #f8fff9;
+            border: 1px solid #d4edda;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            display: none;
+        }
+        
+        .ai-suggestions.show {
+            display: block;
+        }
+        
+        .suggestion-item {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 5px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .suggestion-item:hover {
+            background: #e8f5e8;
+            border-color: #28a745;
+        }
+        
+        .operating-hours-container {
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+        }
+        
+        .custom-hours-section {
+            margin-top: 15px;
+        }
+        
+        .form-select-sm {
+            font-size: 0.875rem;
+            padding: 0.375rem 0.75rem;
+        }
+        
+        .category-option input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .category-option.selected {
+            border-color: #28a745;
+            background: #f8fff9;
+            position: relative;
+        }
+        
+        .category-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #28a745;
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <a href="index.html" class="back-link">
+            <i class="fas fa-arrow-left"></i>
+        </a>
+        
+        <div class="registration-header">
+            <h2>
+                <i class="fas fa-store me-3"></i>Register Your Business
+            </h2>
+            <p>Join the KNUST Enterprise Hub and start selling to fellow students</p>
+        </div>
+        
+        <div class="registration-form">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step active" data-step="1">1</div>
+                <div class="step" data-step="2">2</div>
+                <div class="step" data-step="3">3</div>
+                <div class="step" data-step="4">4</div>
+            </div>
+            
+            <form id="businessRegistrationForm">
+                <!-- Step 1: Basic Information -->
+                <div class="form-step active" id="step1">
+                    <h4 class="mb-4 text-center">Basic Business Information</h4>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Business Name *</label>
+                                <input type="text" class="form-control" id="businessName" required>
+                                <div class="ai-suggestions" id="namesuggestions">
+                                    <small class="text-success">
+                                        <i class="fas fa-magic me-1"></i>AI Suggestions:
+                                    </small>
+                                    <div id="nameSuggestionsList"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Contact Person *</label>
+                                <input type="text" class="form-control" id="contactPerson" required>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Phone Number *</label>
+                                <div class="input-group">
+                                    <span class="input-group-text">+233</span>
+                                    <input type="tel" class="form-control" id="phoneNumber" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" class="form-control" id="businessEmail">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Business Location *</label>
+                        <select class="form-select" id="businessLocation" required>
+                            <option value="">Select Location</option>
+                            <option value="Unity Hall">Unity Hall</option>
+                            <option value="University Hall">University Hall</option>
+                            <option value="Republic Hall">Republic Hall</option>
+                            <option value="Independence Hall">Independence Hall</option>
+                            <option value="Queen Elizabeth II Hall">Queen Elizabeth II Hall</option>
+                            <option value="Africa Hall">Africa Hall</option>
+                            <option value="Jean Nelson Aka Hall">Jean Nelson Aka Hall</option>
+                            <option value="Brunei Hall">Brunei Hall</option>
+                            <option value="Katanga Hall">Katanga Hall</option>
+                            <option value="CCB Hostel">CCB Hostel</option>
+                            <option value="Ayeduase">Ayeduase</option>
+                            <option value="Kotei">Kotei</option>
+                            <option value="Campus Main">Campus Main</option>
+                            <option value="Off Campus">Off Campus</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Business Type *</label>
+                        <div class="d-flex gap-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="businessType" id="businessTypeProducts" value="products" checked>
+                                <label class="form-check-label" for="businessTypeProducts">Products</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="businessType" id="businessTypeServices" value="services">
+                                <label class="form-check-label" for="businessTypeServices">Services</label>
+                            </div>
+                        </div>
+                        <small class="text-muted">You can select both if your business offers both products and services</small>
+                    </div>
+                    
+                    <div class="text-end">
+                        <button type="button" class="btn-next" onclick="nextStep()">
+                            Next Step <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Business Category -->
+                <div class="form-step" id="step2">
+                    <h4 class="mb-4 text-center">Choose Your Business Categories</h4>
+                    <p class="text-center text-muted mb-4">Select all categories that apply to your business</p>
+                    
+                    <div class="category-grid">
+                        <div class="category-option" onclick="toggleCategory('food')">
+                            <input type="checkbox" name="categories" value="food" id="cat_food">
+                            <div class="category-icon">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                            <div class="category-name">Food & Drinks</div>
+                        </div>
+                        
+                        <div class="category-option" onclick="toggleCategory('fashion')">
+                            <input type="checkbox" name="categories" value="fashion" id="cat_fashion">
+                            <div class="category-icon">
+                                <i class="fas fa-tshirt"></i>
+                            </div>
+                            <div class="category-name">Fashion & Beauty</div>
+                        </div>
+                        
+                        <div class="category-option" onclick="toggleCategory('electronics')">
+                            <input type="checkbox" name="categories" value="electronics" id="cat_electronics">
+                            <div class="category-icon">
+                                <i class="fas fa-laptop"></i>
+                            </div>
+                            <div class="category-name">Electronics</div>
+                        </div>
+                        
+                        <div class="category-option" onclick="toggleCategory('services')">
+                            <input type="checkbox" name="categories" value="services" id="cat_services">
+                            <div class="category-icon">
+                                <i class="fas fa-handshake"></i>
+                            </div>
+                            <div class="category-name">Services</div>
+                        </div>
+                        
+                        <div class="category-option" onclick="toggleCategory('books')">
+                            <input type="checkbox" name="categories" value="books" id="cat_books">
+                            <div class="category-icon">
+                                <i class="fas fa-book"></i>
+                            </div>
+                            <div class="category-name">Books & Stationery</div>
+                        </div>
+                        
+                        <div class="category-option" onclick="toggleCategory('health')">
+                            <input type="checkbox" name="categories" value="health" id="cat_health">
+                            <div class="category-icon">
+                                <i class="fas fa-heartbeat"></i>
+                            </div>
+                            <div class="category-name">Health & Wellness</div>
+                        </div>
+                        
+                        <div class="category-option" onclick="toggleCategory('transport')">
+                            <input type="checkbox" name="categories" value="transport" id="cat_transport">
+                            <div class="category-icon">
+                                <i class="fas fa-car"></i>
+                            </div>
+                            <div class="category-name">Transportation</div>
+                        </div>
+                        
+                        <div class="category-option" onclick="toggleCategory('academic')">
+                            <input type="checkbox" name="categories" value="academic" id="cat_academic">
+                            <div class="category-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <div class="category-name">Academic Services</div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="button" class="btn-prev me-3" onclick="prevStep()">
+                            <i class="fas fa-arrow-left me-2"></i>Previous
+                        </button>
+                        <button type="button" class="btn-next" onclick="nextStep()">
+                            Next Step <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Business Description -->
+                <div class="form-step" id="step3">
+                    <h4 class="mb-4 text-center">Describe Your Business</h4>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Business Description *</label>
+                        <textarea class="form-control" id="businessDescription" rows="5" 
+                                  placeholder="Tell students about your business, what you offer, and what makes you special..."
+                                  required></textarea>
+                        <div class="ai-suggestions" id="descriptionSuggestions">
+                            <small class="text-success">
+                                <i class="fas fa-magic me-1"></i>AI Writing Assistant:
+                            </small>
+                            <div id="descriptionSuggestionsList"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Operating Hours</label>
+                                <div class="operating-hours-container">
+                                    <div class="mb-2">
+                                        <div class="form-check form-check-inline">
+                                            <input class="form-check-input" type="checkbox" id="hours_24_7" onchange="toggleOperatingHours('24_7')">
+                                            <label class="form-check-label" for="hours_24_7">24/7 Available</label>
+                                        </div>
+                                    </div>
+                                    <div id="customHours" class="custom-hours-section">
+                                        <div class="row mb-2">
+                                            <div class="col-6">
+                                                <label class="form-label small">Weekdays</label>
+                                                <select class="form-select form-select-sm" id="weekdayStart">
+                                                    <option value="">Start Time</option>
+                                                    <option value="06:00">6:00 AM</option>
+                                                    <option value="07:00">7:00 AM</option>
+                                                    <option value="08:00">8:00 AM</option>
+                                                    <option value="09:00">9:00 AM</option>
+                                                    <option value="10:00">10:00 AM</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small">To</label>
+                                                <select class="form-select form-select-sm" id="weekdayEnd">
+                                                    <option value="">End Time</option>
+                                                    <option value="17:00">5:00 PM</option>
+                                                    <option value="18:00">6:00 PM</option>
+                                                    <option value="19:00">7:00 PM</option>
+                                                    <option value="20:00">8:00 PM</option>
+                                                    <option value="21:00">9:00 PM</option>
+                                                    <option value="22:00">10:00 PM</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="row mb-2">
+                                            <div class="col-6">
+                                                <label class="form-label small">Weekends</label>
+                                                <select class="form-select form-select-sm" id="weekendStart">
+                                                    <option value="">Start Time</option>
+                                                    <option value="08:00">8:00 AM</option>
+                                                    <option value="09:00">9:00 AM</option>
+                                                    <option value="10:00">10:00 AM</option>
+                                                    <option value="11:00">11:00 AM</option>
+                                                    <option value="12:00">12:00 PM</option>
+                                                </select>
+                                            </div>
+                                            <div class="col-6">
+                                                <label class="form-label small">To</label>
+                                                <select class="form-select form-select-sm" id="weekendEnd">
+                                                    <option value="">End Time</option>
+                                                    <option value="16:00">4:00 PM</option>
+                                                    <option value="17:00">5:00 PM</option>
+                                                    <option value="18:00">6:00 PM</option>
+                                                    <option value="19:00">7:00 PM</option>
+                                                    <option value="20:00">8:00 PM</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" id="hoursFlexible">
+                                            <label class="form-check-label small" for="hoursFlexible">
+                                                Flexible hours - contact for availability
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label">Delivery Options</label>
+                                <select class="form-select" id="deliveryOptions">
+                                    <option value="">Select delivery option</option>
+                                    <option value="pickup">Pickup Only</option>
+                                    <option value="delivery">Delivery Available</option>
+                                    <option value="both">Both Pickup & Delivery</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Payment Methods Accepted</label>
+                        <div class="row mt-2">
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="payment_cash">
+                                    <label class="form-check-label" for="payment_cash">Cash</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="payment_momo">
+                                    <label class="form-check-label" for="payment_momo">Mobile Money</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="payment_bank">
+                                    <label class="form-check-label" for="payment_bank">Bank Transfer</label>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="payment_card">
+                                    <label class="form-check-label" for="payment_card">Card Payment</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="button" class="btn-prev me-3" onclick="prevStep()">
+                            <i class="fas fa-arrow-left me-2"></i>Previous
+                        </button>
+                        <button type="button" class="btn-next" onclick="nextStep()">
+                            Next Step <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Step 4: Business Image & Final Details -->
+                <div class="form-step" id="step4">
+                    <h4 class="mb-4 text-center">Upload Business Image & Finalize</h4>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Business Logo/Image</label>
+                        <div class="image-upload" onclick="document.getElementById('businessImage').click()">
+                            <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                            <p class="mb-0">Click to upload or drag & drop your business image</p>
+                            <small class="text-muted">PNG, JPG up to 5MB</small>
+                            <img class="image-preview" id="imagePreview" alt="Preview">
+                        </div>
+                        <input type="file" id="businessImage" accept="image/*" style="display: none;">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Social Media Links (Optional)</label>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fab fa-facebook-f"></i></span>
+                                    <input type="url" class="form-control" id="facebookLink" placeholder="Facebook page URL">
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fab fa-instagram"></i></span>
+                                    <input type="url" class="form-control" id="instagramLink" placeholder="Instagram profile URL">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                            <label class="form-check-label" for="agreeTerms">
+                                I agree to the <a href="#" class="text-success">Terms and Conditions</a> and 
+                                <a href="#" class="text-success">Business Guidelines</a> of KNUST Enterprise Hub
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Review Process:</strong> Your business registration will be reviewed within 24-48 hours. 
+                        You'll receive an email notification once approved.
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <button type="button" class="btn-prev me-3" onclick="prevStep()">
+                            <i class="fas fa-arrow-left me-2"></i>Previous
+                        </button>
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-check me-2"></i>Register Business
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Include existing JS files -->
+    <script src="js/auth.js"></script>
+    <script src="js/user-roles.js"></script>
+    <script src="js/autofill-assistant.js"></script>
+    <script src="js/ai-faq.js"></script>
+    <script src="js/business-registration.js?v=6"></script>
+</body>
+</html>
